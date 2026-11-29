@@ -14,6 +14,8 @@ export const SITE = {
 };
 
 // Your apps. Each one has a Mac download, plus a Windows download in `windows`.
+// On Windows, all three are in one app: Programs For You for Windows (WINDOWS_APP, below).
+const IN_WINDOWS_APP = { status: 'available', version: '1.0.0', requires: 'Windows 10 or 11, inside Programs For You for Windows' };
 // When an app is ready (or updated):
 //   1. Put its .zip file in website/downloads/ (apps/build.sh does this)
 //   2. Change status to 'available' and fill in version, file, and size.
@@ -30,15 +32,14 @@ export const APPS = [
     page: '/school-schedule',
     status: 'available',
     // School Schedule is part of Programs For You (in the app it's the School Calendar tab): this downloads that one app.
-    version: '1.1.0',
-    file: '/downloads/ProgramsForYou-1.1.0.zip',
+    version: '1.0.0',
+    file: '/downloads/ProgramsForYou-Mac-1.0.0.zip',
     size: '4.5 MB',
     history: [
-      { version: '1.1.0', fixed: 'Uses much less battery: the class countdown updates once a minute instead of every second.', added: 'A new look that matches programsforyou.com, with Dark, Light, and five accent colors. School Calendar: type each class once, minis, your Schoology calendar for days off, a class bar in the corner, quick-note homework, and a study plan.' },
-      { version: '1.0.0', fixed: '', added: 'Back as part of Programs For You: one app with School Schedule, Email Assistant, and Screen Assistant inside. Updates only when you click Check for Updates.' },
+      { version: '1.0.0', fixed: 'Uses much less battery: the class countdown updates once a minute instead of every second.', added: 'Programs For You 1.0.0, for Mac and Windows: one icon with School Schedule, Email Assistant, and Screen Assistant inside. A new look that matches programsforyou.com, with Dark, Light, and five accent colors. School Calendar: type each class once, minis, your Schoology calendar for days off, a class bar in the corner, quick-note homework, and a study plan.' },
     ],
     requires: 'macOS 14 Sonoma or newer, on a Mac with Apple silicon or Intel',
-    windows: { status: 'coming-soon' },
+    windows: IN_WINDOWS_APP,
   },
   {
     id: 'email-assistant',
@@ -48,16 +49,15 @@ export const APPS = [
     page: '/email-assistant',
     status: 'available',
     // Email Assistant is part of Programs For You now: this downloads that one app.
-    version: '1.1.0',
-    file: '/downloads/ProgramsForYou-1.1.0.zip',
+    version: '1.0.0',
+    file: '/downloads/ProgramsForYou-Mac-1.0.0.zip',
     size: '4.5 MB',
     history: [
-      { version: '1.1.0', fixed: 'Uses much less battery: the class countdown updates once a minute instead of every second.', added: 'A new look that matches programsforyou.com, with Dark, Light, and five accent colors. School Calendar: type each class once, minis, your Schoology calendar for days off, a class bar in the corner, quick-note homework, and a study plan.' },
-      { version: '1.0.0', fixed: '', added: 'Now part of Programs For You: one app with School Calendar, Email Assistant, and Screen Assistant inside. Updates only when you click Check for Updates.' },
+      { version: '1.0.0', fixed: 'Uses much less battery: the class countdown updates once a minute instead of every second.', added: 'Programs For You 1.0.0, for Mac and Windows: one icon with School Schedule, Email Assistant, and Screen Assistant inside. A new look that matches programsforyou.com, with Dark, Light, and five accent colors. School Calendar: type each class once, minis, your Schoology calendar for days off, a class bar in the corner, quick-note homework, and a study plan.' },
       { version: '1.2.3', fixed: 'It now opens with a welcome card instead of Settings when you haven’t added an email yet.', added: 'On screen: open any email, even school email, and it reads that email and writes replies for you to copy and paste. Settings now say clearly that the daily summary works with personal email only.' },
     ],
     requires: 'macOS 26 Tahoe or newer · Mac with Apple silicon (M1 or later)',
-    windows: { status: 'coming-soon' },   // the Windows version is being built
+    windows: IN_WINDOWS_APP,
   },
   {
     id: 'screen-assistant',
@@ -67,16 +67,15 @@ export const APPS = [
     page: '/screen-assistant',
     status: 'available',
     // Screen Assistant is part of Programs For You now: this downloads that one app.
-    version: '1.1.0',
-    file: '/downloads/ProgramsForYou-1.1.0.zip',
+    version: '1.0.0',
+    file: '/downloads/ProgramsForYou-Mac-1.0.0.zip',
     size: '4.5 MB',
     history: [
-      { version: '1.1.0', fixed: 'Uses much less battery: the class countdown updates once a minute instead of every second.', added: 'A new look that matches programsforyou.com, with Dark, Light, and five accent colors. School Calendar: type each class once, minis, your Schoology calendar for days off, a class bar in the corner, quick-note homework, and a study plan.' },
-      { version: '1.0.0', fixed: '', added: 'Now part of Programs For You: one app with School Calendar, Email Assistant, and Screen Assistant inside. Updates only when you click Check for Updates.' },
+      { version: '1.0.0', fixed: 'Uses much less battery: the class countdown updates once a minute instead of every second.', added: 'Programs For You 1.0.0, for Mac and Windows: one icon with School Schedule, Email Assistant, and Screen Assistant inside. A new look that matches programsforyou.com, with Dark, Light, and five accent colors. School Calendar: type each class once, minis, your Schoology calendar for days off, a class bar in the corner, quick-note homework, and a study plan.' },
       { version: '1.1.2', fixed: 'Automatic updates are more reliable: they also check right after your Mac wakes up.', added: 'If the app is running from your Downloads folder, it offers to move itself to Applications so it can keep updating.' },
     ],
     requires: 'macOS 26 Tahoe or newer · Mac with Apple silicon (M1 or later)',
-    windows: { status: 'coming-soon' },   // the Windows version is being built
+    windows: IN_WINDOWS_APP,
   },
 ];
 
@@ -91,15 +90,37 @@ export const SCHEDULE_LAUNCH = {
   label: 'Sunday, November 29 at 6:00 PM Eastern',
 };
 
+// Mac version 1.0.0 (Nov 29, 2026) matches Windows. It was 1.1.0 from Nov 23 to 29, so the next Mac update must be
+// 1.1.1 or later to reach those copies. ProgramsForYou-1.0.0.zip is the OLDER 1.0.0 (old certificate): keep it,
+// the bridges and the programs-for-you update key use it.
 export const MAC_APP = {
   id: 'programs-for-you',
   name: 'Programs For You for Mac',
   status: 'available',   // 'available' or 'coming-soon'
-  version: '1.1.0',
-  file: '/downloads/ProgramsForYou-1.1.0.zip',
+  version: '1.0.0',
+  file: '/downloads/ProgramsForYou-Mac-1.0.0.zip',
   size: '4.5 MB',
   icon: '/favicon.svg',
   requires: 'macOS 14 Sonoma or newer, on Apple silicon or Intel. Email Assistant and Screen Assistant need macOS 26 Tahoe on a Mac with Apple silicon (M1 or later).',
+};
+
+// The Windows app: School Schedule, plus Email Assistant and Screen Assistant through Microsoft Copilot (free on
+// Windows 11, no API key). Built from apps/Windows with `npm run dist`: one installer per kind of PC (open it and it
+// installs and opens the app). They're about 85 MB each, too big for static/downloads (Cloudflare allows 25 MB a
+// file), so they're attached to a GitHub release on the public website repo (tag windows-<version>). For a new
+// version: build it, make a new release with both installers, then change version, the two file links, and the sizes
+// here. It isn't code-signed, so Windows shows a SmartScreen warning.
+const WIN_RELEASE = 'https://github.com/Programs-For-You/website/releases/download/windows-1.0.0';
+export const WINDOWS_APP = {
+  id: 'programs-for-you-windows',
+  name: 'Programs For You for Windows',
+  status: 'available',   // 'available' or 'coming-soon'
+  version: '1.0.0',
+  fileX64: `${WIN_RELEASE}/ProgramsForYou-Windows-1.0.0-x64-Setup.exe`,
+  fileArm64: `${WIN_RELEASE}/ProgramsForYou-Windows-1.0.0-arm64-Setup.exe`,
+  size: '83 MB',
+  sizeArm64: '84 MB',
+  requires: 'Windows 10 or 11, on Intel, AMD, or ARM. Email Assistant and Screen Assistant use Microsoft Copilot, which is free on Windows 11.',
 };
 
 // TI-84 Evo calculator games (Python). They say "Coming soon" until their status is 'available'.
