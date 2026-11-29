@@ -2,10 +2,15 @@
 <script>
   import { onMount } from 'svelte';
   import SubscribeForm from './SubscribeForm.svelte';
-  import { SCHEDULE_LAUNCH } from '#lib/config.js';
+  import Button from './Button.svelte';
+  import AgreeBox from './AgreeBox.svelte';
+  import Icon from './apphero/Icon.svelte';
+  import { gate } from '#lib/agree.svelte.js';
+  import { SCHEDULE_LAUNCH, MAC_APP, WINDOWS_APP } from '#lib/config.js';
   /** Countdown to the School Schedule 1.0.0 launch (Mac and Windows). Set the date in config.js → SCHEDULE_LAUNCH. */
   const target = new Date(SCHEDULE_LAUNCH.at).getTime();
-  let left = $state(null); // null until mounted, so the server and browser render the same thing
+  // null until mounted (so the server and browser match), except after launch, when both show "It's here" right away.
+  let left = $state(Date.now() >= target ? 0 : null);
 
   onMount(() => {
     const tick = () => (left = Math.max(0, target - Date.now()));
@@ -30,6 +35,12 @@
       <p class="m-0 font-mono text-mono uppercase text-muted">School Schedule {SCHEDULE_LAUNCH.version} · Mac and Windows</p>
       {#if left === 0}
         <p class="mt-3 mb-0 text-subheading">It’s here. Version {SCHEDULE_LAUNCH.version} is out now.</p>
+        <div class="mx-auto mt-5 flex max-w-[560px] flex-wrap justify-center gap-3">
+          <Button href={MAC_APP.file.replace('/downloads/', '/get/')} download onclick={gate}><Icon name="download" class="size-[18px]" /> Download for Mac</Button>
+          <Button href={WINDOWS_APP.fileX64} download onclick={gate}><Icon name="download" class="size-[18px]" /> Download for Windows</Button>
+          <AgreeBox class="mt-1" />
+        </div>
+        <p class="mt-3 mb-0 text-[.85rem] text-faint">Free · Mac {MAC_APP.size} · Windows {WINDOWS_APP.size} · <a href="/programs-for-you#windows">Windows on ARM and install steps</a></p>
       {:else}
         <p class="mt-1 mb-4 text-muted">Launches {SCHEDULE_LAUNCH.label}</p>
         <div class="flex justify-center gap-3 max-[400px]:gap-2" role="timer" aria-label="Time until School Schedule {SCHEDULE_LAUNCH.version} launches">
@@ -41,7 +52,7 @@
           {/each}
         </div>
       {/if}
-      <div class="mt-6 border-t border-border pt-5"><SubscribeForm label="Get an email when it launches" /></div>
+      <div class="mt-6 border-t border-border pt-5"><SubscribeForm label="Get notified when it updates" /></div>
     </div>
   </div>
 </section>
