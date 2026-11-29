@@ -37,13 +37,13 @@
       "notes": "Added: School Schedule is now part of Programs For You. This update installs Programs For You (with your settings) and removes the old School Schedule app."
     },
     "programs-for-you-2": {
-      "version": "1.1.0",
-      "url": "https://programsforyou.com/downloads/ProgramsForYou-1.1.0.zip",
-      "sha256": "7688b59ecde15a9e75cb8b9cd56eb17878a6c7d8ff4b07c022a3ba55ac9647c4",
-      "size": 4720861,
+      "version": "1.0.0",
+      "url": "https://programsforyou.com/downloads/ProgramsForYou-Mac-1.0.0.zip",
+      "sha256": "9a52b05dec69914fb572187b3e537a88083af419bd28cd08936413151e58d85a",
+      "size": 4720868,
       "fixed": "",
-      "added": "One Programs For You icon in the menu bar: click it for School Schedule and Email Assistant tabs and a Screen Assistant button. A new green look, and the rebuilt School Schedule with per-day classes, minis, and Schoology days off.",
-      "notes": "Added: One Programs For You icon in the menu bar: click it for School Schedule and Email Assistant tabs and a Screen Assistant button. A new green look, and the rebuilt School Schedule with per-day classes, minis, and Schoology days off."
+      "added": "Programs For You 1.0.0, for Mac and Windows: one menu bar icon with School Schedule and Email Assistant tabs and a Screen Assistant button, a new green look, and the rebuilt School Schedule.",
+      "notes": "Added: Programs For You 1.0.0, for Mac and Windows: one menu bar icon with School Schedule and Email Assistant tabs and a Screen Assistant button, a new green look, and the rebuilt School Schedule."
     },
     "programs-for-you-windows": {
       "version": "1.0.0",

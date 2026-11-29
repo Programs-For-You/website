@@ -1,8 +1,8 @@
-// Server-only: accounts, passwords, sessions and invite/reset links. Everything is stored in D1 (migrations/0006_users.sql).
+// Server-only: accounts, passwords, sessions and invite/reset links. Everything is stored in Cloudflare D1 (migrations/0006_users.sql).
 // Passwords: PBKDF2-SHA256 with a random salt (100,000 rounds is the most Workers allows).
 // Logged-in browsers get a random cookie; only its SHA-256 is stored, so logging someone out (or disabling them) is just deleting rows.
 import { env } from 'cloudflare:workers';
-import { getDb, sendMail, EMAIL_OK } from '#lib/server.js';
+import { getDb, accountMail, EMAIL_OK } from '#lib/server.js';
 import { SITE } from '#lib/config.js';
 
 export const ROLES = ['admin1', 'admin2'];
@@ -99,11 +99,13 @@ export async function login(emailRaw, password) {
 
   let user = await db.prepare('SELECT * FROM users WHERE email = ?').bind(email).first();
 
-  // Very first login ever: no accounts exist yet, so the old ADMIN_PASSWORD secret creates the first admin.
-  if (!user && emailOk(email) && env.ADMIN_PASSWORD && same(password, env.ADMIN_PASSWORD)) {
-    const { n } = await db.prepare('SELECT COUNT(*) AS n FROM users').first();
+  // First login: until some Admin 1 can log in, the ADMIN_PASSWORD secret with any valid email creates (or finishes) the first Admin 1.
+  if (emailOk(email) && env.ADMIN_PASSWORD && same(password, env.ADMIN_PASSWORD) && !user?.pw_hash) {
+    const { n } = await db.prepare("SELECT COUNT(*) AS n FROM users WHERE role = 'admin1' AND disabled = 0 AND pw_hash IS NOT NULL").first();
     if (n === 0) {
-      await db.prepare('INSERT INTO users (email, name, role, pw_hash) VALUES (?, ?, ?, ?)').bind(email, email.split('@')[0], 'admin1', await hashPassword(password)).run();
+      const hash = await hashPassword(password);
+      if (user) await db.prepare("UPDATE users SET pw_hash = ?, role = 'admin1', disabled = 0, failed = 0, locked_until = 0 WHERE id = ?").bind(hash, user.id).run();
+      else await db.prepare('INSERT INTO users (email, name, role, pw_hash) VALUES (?, ?, ?, ?)').bind(email, email.split('@')[0], 'admin1', hash).run();
       return { user: await db.prepare('SELECT * FROM users WHERE email = ?').bind(email).first(), first: true };
     }
   }
@@ -122,11 +124,13 @@ export async function login(emailRaw, password) {
 /** Where to send someone after logging in: the page they asked for (same site only), else their home. */
 export const landing = (user, next) => (/^\/(?!\/)/.test(next ?? '') ? next : isAdminRole(user.role) ? '/admin' : '/account');
 
+/** Sets a new password, uses up any invite/reset links, and logs this person out of every browser. */
 export async function changePassword(userId, password) {
   const db = getDb();
   await db.batch([
     db.prepare('UPDATE users SET pw_hash = ?, failed = 0, locked_until = 0 WHERE id = ?').bind(await hashPassword(password), userId),
-    db.prepare('DELETE FROM tokens WHERE user_id = ?').bind(userId)
+    db.prepare('DELETE FROM tokens WHERE user_id = ?').bind(userId),
+    db.prepare('DELETE FROM sessions WHERE user_id = ?').bind(userId)
   ]);
 }
 
@@ -161,17 +165,16 @@ export async function sendLink(origin, user, kind) {
   const link = `${origin}/set-password?token=${await createToken(user.id, kind)}`;
   const first = user.name.split(/\s+/)[0].replace(/[\r\n]/g, ' ');
   const invite = kind === 'invite';
-  const sent = await sendMail({
+  const sent = await accountMail({
     to: user.email,
-    replyTo: SITE.contactEmail,
     subject: invite ? `Your ${SITE.name} account` : `Reset your ${SITE.name} password`,
-    text: [
-      `Hi ${first},`, '',
-      invite ? `An account was made for you on ${SITE.name}. Choose your password here (the link works for 7 days):`
-             : 'Someone asked to reset your password. Choose a new one here (the link works for 1 hour):',
-      '', link, '',
-      invite ? '' : 'If that wasn’t you, ignore this email and nothing changes.', `The ${SITE.name} team`
-    ].filter((l, i, a) => l !== '' || a[i - 1] !== '').join('\n')
+    heading: invite ? 'Welcome aboard' : 'Reset your password',
+    paragraphs: [
+      `Hi ${first},`,
+      invite ? `An account was made for you on ${SITE.name}. Choose your password with the button below (the link works for 7 days).`
+             : 'Someone asked to reset your password. Choose a new one with the button below (the link works for 1 hour). If that wasn’t you, ignore this email and nothing changes.'
+    ],
+    button: { label: invite ? 'Choose my password' : 'Choose a new password', url: link }
   });
   return { sent, link };
 }

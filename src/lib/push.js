@@ -60,8 +60,7 @@ export async function encrypt(sub, text) {
 export async function pushAdmins(message) {
   if (!pushReady()) return;
   try {
-    const db = getDb();
-    const { results } = await db.prepare('SELECT endpoint, p256dh, auth FROM push_subscriptions').all();
+    const { results } = await getDb().prepare('SELECT endpoint, p256dh, auth FROM push_subscriptions').all();
     const payload = JSON.stringify(message);
     await Promise.all(results.map(async (sub) => {
       try {
@@ -77,7 +76,7 @@ export async function pushAdmins(message) {
           body: await encrypt(sub, payload)
         });
         // 404/410: the device uninstalled the app or turned notifications off. Forget it.
-        if (res.status === 404 || res.status === 410) await db.prepare('DELETE FROM push_subscriptions WHERE endpoint = ?').bind(sub.endpoint).run();
+        if (res.status === 404 || res.status === 410) await getDb().prepare('DELETE FROM push_subscriptions WHERE endpoint = ?').bind(sub.endpoint).run();
         else if (!res.ok) console.error('push failed', res.status, (await res.text()).slice(0, 200));
       } catch (e) {
         console.error('push failed', e);

@@ -63,7 +63,7 @@
   {#if winReady}One free app for Mac and Windows with School Schedule, Email Assistant, and Screen Assistant inside. Install it once and it lives in one icon by the clock.{:else}One free Mac app with School Schedule, Email Assistant, and Screen Assistant inside. Install it once and it lives in one icon at the top of your screen.{/if}
   {#snippet actions()}
     {#if ready}
-      <Button href={app.file} download onclick={gate}><Icon name="download" class="size-[18px]" /> Download for Mac</Button>
+      <Button href={app.file.replace("/downloads/", "/get/")} download onclick={gate}><Icon name="download" class="size-[18px]" /> Download for Mac</Button>
       {#if winReady}<Button variant="ghost" href="#windows">Download for Windows</Button>{/if}
       <Button variant="ghost" href="/install">How to install</Button>
       <AgreeBox />
@@ -145,5 +145,6 @@
 </Section>
 
 {#if ready}
-  <DownloadCta title="Get Programs For You" text={winReady ? 'Free for Mac and Windows. One download with all three apps inside.' : 'Free for Mac. One download with all three apps inside.'} buttons={[{ href: app.file, label: 'Download for Mac', download: true }, ...(winReady ? [{ href: win.fileX64, label: 'Download for Windows', download: true }] : [])]} note={app.requires} />
+  <DownloadCta title="Get Programs For You" text={winReady ? 'Free for Mac and Windows. One download with all three apps inside.' : 'Free for Mac. One download with all three apps inside.'} buttons={[{ href: app.file.replace("/downloads/", "/get/"), label: 'Download for Mac', download: true }, ...(winReady ? [{ href: win.fileX64, label: 'Download for Windows', download: true }] : [])]} note={app.requires} />
+
 {/if}
