@@ -21,7 +21,7 @@
 <PageHead eyebrow="Legal" title="Licenses" lead="Credits for the software we build on" />
 <section class="pt-2 pb-18"><Container>
 <Prose>
-  <SummaryBox><p><b>The short version:</b> Our apps and website are free to use, but they are not open source. They’re © 2026 Programs For You, all rights reserved, under our <a href="/terms">Terms of Service</a>. We also build on some open-source tools made by other people, and this page thanks them and includes their licenses. Their licenses cover only their own code, not ours.</p></SummaryBox>
+  <SummaryBox><p><b>The short version:</b> our apps and website are free to use, but they are not open source. They’re © 2026 Programs For You, all rights reserved, under our <a href="/terms">Terms of Service</a>. We also build on some open-source tools made by other people, and this page thanks them and includes their licenses. Their licenses cover only their own code, not ours.</p></SummaryBox>
 
   <h2>Our software</h2>
   <p>Email Assistant, Screen Assistant, School Schedule, the TI-84 Evo games, and this website are <strong>freeware</strong>: you may use them for free, for yourself, as described in our <a href="/terms">Terms of Service</a>. You may not copy, share, change, sell, or take apart our code. We don’t release it under an open-source license such as MIT or GPL.</p>

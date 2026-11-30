@@ -22,7 +22,7 @@
 
   const fonts = [
     { name: 'Aspekta', use: 'Everything: headings and body text.', sample: 'Free apps that save you time', cls: 'text-[2rem] tracking-[-.02em]', file: '/fonts/AspektaVF.woff2', license: '/fonts/Aspekta-LICENSE.txt', licenseName: 'SIL Open Font License 1.1' },
-    { name: 'Roboto Mono', use: 'Labels, eyebrows and tags, in uppercase.', sample: 'DOWNLOAD FOR MAC', cls: 'font-mono text-[1.25rem] uppercase', file: '/fonts/RobotoMono-Regular.woff2', license: 'https://www.apache.org/licenses/LICENSE-2.0', licenseName: 'Apache License 2.0' }
+    { name: 'Roboto Mono', use: 'Labels, eyebrows, and tags, in uppercase.', sample: 'DOWNLOAD FOR MAC', cls: 'font-mono text-[1.25rem] uppercase', file: '/fonts/RobotoMono-Regular.woff2', license: 'https://www.apache.org/licenses/LICENSE-2.0', licenseName: 'Apache License 2.0' }
   ];
 
   let copied = $state('');
@@ -31,9 +31,9 @@
   }
 </script>
 
-<Seo title="Brand kit · Programs For You" description="Logos, colors and fonts for Programs For You." noindex />
+<Seo title="Brand kit · Programs For You" description="Logos, colors, and fonts for Programs For You." noindex />
 
-<PageHead eyebrow="Brand" title="Brand kit" lead="Our logo, colors and fonts, free to download" />
+<PageHead eyebrow="Brand" title="Brand kit" lead="Our logo, colors, and fonts, free to download" />
 <p class="sr-only" aria-live="polite">{copied ? `Copied ${copied}` : ''}</p>
 
 <section class="pt-2 pb-12"><Container>
@@ -52,7 +52,7 @@
       </div>
     {/each}
   </div>
-  <p class="mt-5 text-muted">Please don’t stretch, recolor, rotate or add effects to the logo. Give it some empty space around it.</p>
+  <p class="mt-5 text-muted">Please don’t stretch, recolor, rotate, or add effects to the logo. Give it some empty space around it.</p>
 </Container></section>
 
 <section class="pb-12"><Container>

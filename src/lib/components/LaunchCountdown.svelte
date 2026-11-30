@@ -4,9 +4,12 @@
   import SubscribeForm from './SubscribeForm.svelte';
   import Button from './Button.svelte';
   import Container from './Container.svelte';
-  import { SCHEDULE_LAUNCH } from '#lib/config.js';
+  import AgreeBox from './AgreeBox.svelte';
+  import Icon from './apphero/Icon.svelte';
+  import { gate } from '#lib/agree.svelte.js';
+  import { SCHEDULE_LAUNCH, MAC_APP, WINDOWS_APP } from '#lib/config.js';
   /** Countdown to the School Schedule 1.0.0 launch (Mac and Windows), on the home and School Schedule pages.
-   *  After the launch time it shows a link to the download instead. Set the date in config.js → SCHEDULE_LAUNCH. */
+   *  After the launch time it shows the Mac and Windows downloads instead. Set the date in config.js → SCHEDULE_LAUNCH. */
   const target = new Date(SCHEDULE_LAUNCH.at).getTime();
   // 0 once launched. Otherwise null until mounted: the boxes show "--" until the browser fills in the time,
   // so the box keeps the same height (no jump) when the numbers appear.
@@ -36,11 +39,14 @@
     <div class="rounded-[20px] border border-border bg-surface p-6 text-center max-[420px]:px-4">
       <p class="m-0 font-mono text-mono uppercase text-muted">School Schedule {SCHEDULE_LAUNCH.version} · Mac and Windows</p>
       {#if left === 0}
-        <p class="mt-3 mb-5 text-subheading">It’s here. Version {SCHEDULE_LAUNCH.version} is out now.</p>
-        <div class="flex flex-wrap items-center justify-center gap-3">
-          <Button href="/programs-for-you">Download Programs For You</Button>
-          <Button variant="ghost" href="/programs-for-you#windows">Get it for Windows</Button>
+        <p class="mt-3 mb-0 text-subheading">It’s here. Version {SCHEDULE_LAUNCH.version} is out now.</p>
+        <div class="mx-auto mt-5 flex max-w-[560px] flex-wrap justify-center gap-3">
+          <Button href={MAC_APP.file.replace('/downloads/', '/get/')} download onclick={gate}><Icon name="download" class="size-[18px]" /> Download for Mac</Button>
+          <Button href={WINDOWS_APP.fileX64} download onclick={gate}><Icon name="download" class="size-[18px]" /> Download for Windows</Button>
+          <AgreeBox class="mt-1" />
         </div>
+        <p class="mt-3 mb-0 text-[.85rem] text-faint">Free · Mac {MAC_APP.size} · Windows {WINDOWS_APP.size} · <a href="/programs-for-you#windows">Windows on ARM and install steps</a></p>
+        <div class="mt-6 border-t border-border pt-5"><SubscribeForm label="Get notified when it updates" /></div>
       {:else}
         <p class="mt-1 mb-4 text-muted">Launches {SCHEDULE_LAUNCH.label}</p>
         <div class="flex justify-center gap-3 max-[420px]:gap-2" role="timer" aria-label="Time until School Schedule {SCHEDULE_LAUNCH.version} launches">
