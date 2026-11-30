@@ -6,5 +6,6 @@ export const prerender = false;
 
 export async function GET({ cookies, url }) {
   if (!googleOn()) redirect(303, '/login?google=off');
-  redirect(303, await googleStart(cookies, url));
+  // SvelteKit's redirect() refuses other sites, so send the redirect to Google by hand (cookies set above are still added).
+  return new Response(null, { status: 303, headers: { location: await googleStart(cookies, url) } });
 }
