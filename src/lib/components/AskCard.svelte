@@ -58,7 +58,7 @@
       <span class="min-w-0 flex-1"><b class="block font-semibold text-[#efefef]">Other</b>
         {#if demo}
           <input bind:this={otherInput} type="text" placeholder="Type your own reply…" aria-label="Your own reply" onfocus={() => choose(options.length)}
-            class="mt-[5px] block w-full rounded-md border border-[#3a3a3a] bg-[#191919] px-2 py-[5px] text-[12.5px] text-[#e8e8e8] focus:border-[#a7e26e] focus:outline-none">
+            class="mt-[5px] block w-full rounded-md border border-[#3a3a3a] bg-[#191919] px-2 py-[5px] text-[12.5px] text-[#e8e8e8] focus:border-[#a7e26e] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#a7e26e]/40">
         {:else if fakeOther}
           <span class="mt-[5px] block w-full rounded-md border border-[#3a3a3a] bg-[#191919] px-2 py-[5px] text-[12.5px] text-[#777]">Type your own reply…</span>
         {/if}

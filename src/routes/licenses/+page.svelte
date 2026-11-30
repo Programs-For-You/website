@@ -1,7 +1,6 @@
 <script>
   import Seo from '#lib/components/Seo.svelte';
-  import Eyebrow from '#lib/components/Eyebrow.svelte';
-  import Lead from '#lib/components/Lead.svelte';
+  import PageHead from '#lib/components/contact/PageHead.svelte';
   import Container from '#lib/components/Container.svelte';
   import Prose from '#lib/components/prose/Prose.svelte';
   import SummaryBox from '#lib/components/prose/SummaryBox.svelte';
@@ -19,7 +18,7 @@
 
 <Seo title="Licenses · Programs For You" description="The third-party software and fonts used on the Programs For You website, and their licenses." />
 
-<section class="pt-16 pb-7"><Container><Eyebrow>Legal</Eyebrow><h1>Licenses</h1><Lead class="m-0">Credits for the software we build on</Lead></Container></section>
+<PageHead eyebrow="Legal" title="Licenses" lead="Credits for the software we build on" />
 <section class="pt-2 pb-18"><Container>
 <Prose>
   <SummaryBox><p><b>The short version:</b> Our apps and website are free to use, but they are not open source. They’re © 2026 Programs For You, all rights reserved, under our <a href="/terms">Terms of Service</a>. We also build on some open-source tools made by other people, and this page thanks them and includes their licenses. Their licenses cover only their own code, not ours.</p></SummaryBox>

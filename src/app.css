@@ -142,7 +142,8 @@
 /* ---------- Base ---------- */
 @layer base {
   html, body { max-width: 100%; overflow-x: clip; -webkit-text-size-adjust: 100%; }
-  html { -webkit-tap-highlight-color: transparent; overflow-y: scroll; }
+  html { -webkit-tap-highlight-color: transparent; overflow-y: scroll; scroll-padding-top: 110px; }
+  @media (min-width: 1025px) { html { scroll-padding-top: 130px; } }
   body {
     margin: 0;
     min-height: 100vh;
@@ -187,19 +188,21 @@
 
 /* ---------- Motion ---------- */
 /* Page-to-page cross-fade (full loads, and client navigations via onNavigate in +layout.svelte). */
-@view-transition { navigation: auto; }
-:root { view-transition-name: root; }
 @keyframes pfy-fade-out { from { opacity: 1; } to { opacity: 0; } }
 @keyframes pfy-fade-in { from { opacity: 0; } to { opacity: 1; } }
-::view-transition-old(root) { animation: .8s var(--ease-io) both pfy-fade-out; }
-::view-transition-new(root) { animation: .8s var(--ease-io) both pfy-fade-in; }
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  :root { view-transition-name: root; }
+  ::view-transition-old(root) { animation: .8s var(--ease-io) both pfy-fade-out; }
+  ::view-transition-new(root) { animation: .8s var(--ease-io) both pfy-fade-in; }
+}
 
 /* Scroll reveal: hidden only when JavaScript and motion are available (class set in app.html), shown by GSAP. */
 @media (prefers-reduced-motion: no-preference) and (min-width: 1025px) {
   html.js-motion [data-reveal]:not(.is-revealed) { opacity: 0; transform: translateY(20px); }
 }
 @media (prefers-reduced-motion: reduce) {
-  html *, html *::before, html *::after { transition: none !important; scroll-behavior: auto !important; }
+  html *, html *::before, html *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
 
 /* Underline that draws in on hover (footer links, card titles). */
@@ -227,6 +230,9 @@
 @media print {
   .no-print { display: none !important; }
   html, body { background: #fff !important; color: #000 !important; }
+  /* The dark theme's cream and grey text would vanish on white paper. */
+  *, *::before, *::after { color: #000 !important; background-color: transparent !important; box-shadow: none !important; }
+  [data-lines], [data-reveal] { opacity: 1 !important; transform: none !important; }
 }
 
 /* Headlines split into lines by the `lines` action stay hidden until split (no flash). */

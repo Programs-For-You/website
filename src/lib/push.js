@@ -54,13 +54,15 @@ export async function encrypt(sub, text) {
 }
 
 /**
- * Sends a notification to every subscribed device: { title, body, url, tag }.
+ * Sends a notification to every device of an active admin: { title, body, url, tag }.
  * Best effort, like notify(): the submission is already saved, so a failure here never breaks the form.
  */
 export async function pushAdmins(message) {
   if (!pushReady()) return;
   try {
-    const { results } = await getDb().prepare('SELECT endpoint, p256dh, auth FROM push_subscriptions').all();
+    const { results } = await getDb().prepare(
+      "SELECT p.endpoint, p.p256dh, p.auth FROM push_subscriptions p JOIN users u ON u.id = p.user_id WHERE u.disabled = 0 AND u.role IN ('admin1', 'admin2')"
+    ).all();
     const payload = JSON.stringify(message);
     await Promise.all(results.map(async (sub) => {
       try {

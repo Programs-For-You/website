@@ -4,13 +4,36 @@
   import DeleteButton from './DeleteButton.svelte';
   import { cn } from '#lib/cn.js';
   import { input, select, field, fieldLabel } from '#lib/ui.js';
-  import { card, ROLE_LABEL } from '#lib/admin.js';
+  import { card, ROLE_LABEL, when } from '#lib/admin.js';
 
   /** Admin level 1 only: make accounts (an invite email is sent), change roles, turn people off, delete them. */
-  let { users = [], me } = $props();
+  let { users = [], requests = [], me } = $props();
   const ROLES = [['admin1', 'Admin 1 (everything)'], ['admin2', 'Admin 2 (messages and applications)']];
-  const status = (u) => (u.disabled ? 'Turned off' : u.active ? 'Active' : 'Invited');
+  const status = (u) => (u.disabled ? 'Turned off' : u.active || u.google ? 'Active' : 'Invited') + (u.google ? ' · Google' : '');
 </script>
+
+{#if requests.length}
+  <section class={cn(card, 'mb-6 border-accent')}>
+    <h2 class="mb-1 text-[1.1rem]">Waiting for approval ({requests.length})</h2>
+    <p class="mb-4 text-[.9rem] text-muted">These people signed in with Google but don’t have an account. Approving lets them sign in with Google; they don’t need a password.</p>
+    {#each requests as r (r.id)}
+      <div class="flex flex-wrap items-center justify-between gap-3 border-t border-border py-3">
+        <div>
+          <p class="m-0 font-medium">{r.name}</p>
+          <p class="m-0 text-[.85rem] text-muted"><a href={`mailto:${r.email}`}>{r.email}</a> · {when(r.created_at)}</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <form method="POST" action="?/approveRequest" use:enhance class="flex items-center gap-2">
+            <input type="hidden" name="id" value={r.id}>
+            <select class={cn(input, select, 'h-9 w-auto text-[.9rem]')} name="role" aria-label={`Role for ${r.name}`}>{#each ROLES as [v, l]}<option value={v} selected={v === 'admin2'}>{l}</option>{/each}</select>
+            <Button type="submit" size="sm">Approve</Button>
+          </form>
+          <form method="POST" action="?/declineRequest" use:enhance><input type="hidden" name="id" value={r.id}><Button type="submit" variant="outline" size="sm">Decline</Button></form>
+        </div>
+      </div>
+    {/each}
+  </section>
+{/if}
 
 <form class={cn(card, 'mb-6')} method="POST" action="?/invite" use:enhance={() => async ({ update }) => update({ reset: true })}>
   <h2 class="mb-4 text-[1.1rem]">Add a person</h2>
@@ -38,7 +61,7 @@
           <Button type="submit" variant="outline" size="sm">Change</Button>
         </form>
         {#if !u.disabled}
-          <form method="POST" action="?/resendLink" use:enhance><input type="hidden" name="id" value={u.id}><Button type="submit" variant="outline" size="sm">{u.active ? 'Send reset link' : 'Resend invite'}</Button></form>
+          <form method="POST" action="?/resendLink" use:enhance><input type="hidden" name="id" value={u.id}><Button type="submit" variant="outline" size="sm">{u.active ? 'Send reset link' : u.google ? 'Send password link' : 'Resend invite'}</Button></form>
         {/if}
         <form method="POST" action="?/toggleUser" use:enhance><input type="hidden" name="id" value={u.id}><Button type="submit" variant="outline" size="sm">{u.disabled ? 'Turn on' : 'Turn off'}</Button></form>
         <DeleteButton action="?/removeUser" id={u.id} label={`${u.name}’s account`} />

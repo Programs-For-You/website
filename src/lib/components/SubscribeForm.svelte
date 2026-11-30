@@ -6,6 +6,7 @@
   /** "Get updates by email" signup. Posts to /api/subscribe. */
   let { label = 'Get an email when there’s news' } = $props();
   let state = $state('idle'), error = $state('');
+  const DONE = 'You’re on the list. Check your inbox.';
 
   async function submit(e) {
     e.preventDefault();
@@ -19,8 +20,10 @@
   }
 </script>
 
+<!-- Always in the page, so screen readers announce the confirmation when the form is replaced. -->
+<p class="sr-only" aria-live="polite">{state === 'done' ? DONE : ''}</p>
 {#if state === 'done'}
-  <p class="m-0 font-semibold">You’re on the list. Check your inbox.</p>
+  <p class="m-0 font-semibold" aria-hidden="true">{DONE}</p>
 {:else}
   <form class="mx-auto max-w-[460px]" onsubmit={submit}>
     <label class="mb-2 block text-[.9rem] font-semibold" for="sub-email">{label}</label>

@@ -52,7 +52,7 @@
 </Section>
 
 <Section narrow id="how-to-use">
-  <SectionHead center={false} eyebrow="Instructions" title="How to use Email Assistant" />
+  <SectionHead eyebrow="Instructions" title="How to use Email Assistant" />
   {#if soon}
     <Callout tone="info"><Icon name="info" /><p>Email Assistant is coming soon. These steps show how it will work when it launches.</p></Callout>
   {/if}
@@ -94,7 +94,7 @@
     </Step>
     <Step n={3} title="Make sure it has access">
       <p>In <Path>Settings → Accounts</Path>, click <b>Test access</b> next to your email. You should see three green checks: the password is saved, it can read your inbox, and it can send replies. If one is red, remove the account and add it again with a new app password.</p>
-      <p class="text-[.9rem]">If your Mac asks <b>“Email Assistant wants to use your confidential information stored in your keychain,”</b> type your Mac password and click <b>Always Allow</b>. That’s how it opens your saved app password. You may see this once after each update.</p>
+      <p class="text-[.9rem]">If your Mac asks <b>“Programs For You wants to use your confidential information stored in your keychain,”</b> type your Mac password and click <b>Always Allow</b>. That’s how it opens your saved app password. You may see this once after each update.</p>
     </Step>
     <Step n={4} title="Pick your summary time"><p>Choose when the daily card pops up, like 3:30 PM after school. You can change it anytime in Settings.</p></Step>
     <Step n={5} title="Reply from the card"><p>When the card appears in the bottom-right corner, read the summary, then pick a reply. Or choose <b>Other</b> and type your own. Press <b>Preview &amp; Send</b> to check it, then <b>Send</b>. Press <b>Skip</b> to move on to the next email. The card stays on your screen until you’re done or you click the <b>×</b>, so you won’t forget about it.</p></Step>
@@ -102,7 +102,7 @@
     <Step n={7} title="Answer any email with On screen" id="on-screen">
       <p>Open the email you want to answer, in any app or website. School email in Chrome or Safari works too. Click the envelope at the top of your screen, click the <b>On screen</b> tab, then <b>Read email</b>. (Or right-click the envelope and choose <b>Reply to Email on Screen</b>.)</p>
       <p>Pick a reply (or type your own under <b>Other</b>), click <b>Preview &amp; Copy</b>, then <b>Copy reply</b>. In your email, click <b>Reply</b> and press <b>⌘V</b> to paste it. Email Assistant doesn’t send these: you do.</p>
-      <p class="text-[.9rem]">The first time, your Mac asks to let Email Assistant see your screen. Click <b>Open Settings</b>, turn on <b>Email Assistant</b>, and click <b>Quit &amp; Reopen</b> if asked. It only looks when you click Read email, and the picture is never saved.</p>
+      <p class="text-[.9rem]">The first time, your Mac asks to let Programs For You see your screen. Click <b>Open Settings</b>, turn on <b>Programs For You</b>, and click <b>Quit &amp; Reopen</b> if asked. It only looks when you click Read email, and the picture is never saved.</p>
     </Step>
     <Step n={8} title="Clean up your inbox"><p>Right-click the envelope and choose <b>Sort &amp; Clean Inbox</b>. You’ll see your email grouped into Promos, School, and People, with newsletters already checked. Click <b>Archive</b> or <b>Move to Trash</b>, and it asks you once more before doing anything.</p></Step>
     <Step n={9} title="Optional: smarter AI"><p>In <Path>Settings → AI</Path>, turn on <b>Use my Claude API key</b> and paste a key from console.anthropic.com. (Anthropic only lets adults, 18 and older, make an account and a key, so if you’re under 18, ask a parent or guardian, or skip this and use the AI built into your Mac.) The emails being summarized (and, for On screen, the picture of the window you asked about) are then sent to Anthropic, and Anthropic charges your API account a small amount for each, so only do this if you’re OK with that.</p></Step>

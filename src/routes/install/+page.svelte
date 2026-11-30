@@ -3,10 +3,8 @@
   import Seo from '#lib/components/Seo.svelte';
   import { howTo } from '#lib/seo.js';
   import { MAC_STEPS } from '#lib/howto-install.js';
-  import Container from '#lib/components/Container.svelte';
   import Section from '#lib/components/Section.svelte';
-  import Eyebrow from '#lib/components/Eyebrow.svelte';
-  import Lead from '#lib/components/Lead.svelte';
+  import PageHead from '#lib/components/contact/PageHead.svelte';
   import Callout from '#lib/components/Callout.svelte';
   import FaqItem from '#lib/components/FaqItem.svelte';
   import Steps from '#lib/components/Steps.svelte';
@@ -17,7 +15,7 @@
   import MockDialog from '#lib/components/install/MockDialog.svelte';
   import MockSettings from '#lib/components/install/MockSettings.svelte';
 
-  // Mac only for now. (The Windows guide comes back when a Windows version is ready.)
+  // The Mac guide. The Windows steps are on the Programs For You page (#windows).
   const contactHref = `mailto:${SITE.contactEmail}`;
 </script>
 
@@ -30,17 +28,13 @@
 {/snippet}
 
 
-<section class="pt-16 pb-7">
-  <Container narrow>
-    <Eyebrow>Help</Eyebrow>
-    <h1>How to install</h1>
-    <Lead class="mb-0">Get our apps onto your Mac in a few minutes.</Lead>
-  </Container>
-</section>
+<PageHead narrow eyebrow="Help" title="How to install" lead="Get Programs For You onto your Mac in a few minutes.">
+  <p class="mt-4 mb-0 text-muted">On a Windows PC? Follow the <a href="/programs-for-you#windows">Windows install steps</a> instead.</p>
+</PageHead>
 
 <Section tight narrow>
   <div class="scroll-mt-[170px]" id="mac">
-    <p class="mb-6 text-muted">You only do the security step once per app.</p>
+    <p class="mb-6 text-muted">You only do the security step once.</p>
     <Callout tone="warn">
       {@render warnIcon()}
       <p><b>Why does my Mac say it can’t check the app?</b> Apple only “verifies” apps from developers who pay for its $99/year developer program. Ours are free and we haven’t paid for that yet, so macOS warns you and asks you to approve the app once. That warning shows up for any unverified app, not because something is wrong with ours. Only approve apps you downloaded from programsforyou.com.</p>
@@ -68,10 +62,10 @@
       <FaqItem q="I can’t see the button at the top of my screen."><p>When the menu bar is full, macOS hides some icons, especially on MacBooks with a notch. Quit a few other menu-bar apps, or hold <kbd>⌘</kbd> and drag icons to make room. On macOS 26, also check <Path>System Settings → Menu Bar</Path> and make sure the app is allowed.</p></FaqItem>
       <FaqItem q="It says the app “is damaged and can’t be opened.”"><p>Drag the app to the Trash, download it again, and open the .zip with a normal double-click (not a different unzip app). If it still happens, <a href={contactHref}>contact us</a>.</p></FaqItem>
       <FaqItem q="There’s no Open Anyway button."><p>Double-click the app once more and click <b>Done</b>, then go straight back to <Path>System Settings → Privacy &amp; Security</Path> and scroll all the way down. If it still isn’t there, a school or work Mac may be managed by an IT team that blocks outside apps. Ask them, or use a personal Mac.</p>
-        <p>Comfortable with Terminal? This does the same thing as Open Anyway (change the name for the other app):</p>
-        <p><code>xattr -dr com.apple.quarantine "/Applications/Screen Assistant.app"</code></p></FaqItem>
-      <FaqItem q="My Mac asks for my password to use the “keychain.”"><p>That’s Email Assistant opening the app password it saved in your Mac’s Keychain. Type your Mac password and click <b>Always Allow</b>. You may see this once after each update.</p></FaqItem>
-      <FaqItem q="Screen Assistant says it can’t see my screen."><p>Open <Path>System Settings → Privacy &amp; Security → Screen &amp; System Audio Recording</Path> and turn on <b>Screen Assistant</b>, then quit it and open it again. If it’s already on but still doesn’t work, select Screen Assistant in that list, click <b>−</b> to remove it, then open Screen Assistant and allow it again.</p></FaqItem>
+        <p>Comfortable with Terminal? This does the same thing as Open Anyway:</p>
+        <p><code>xattr -dr com.apple.quarantine "/Applications/Programs For You.app"</code></p></FaqItem>
+      <FaqItem q="My Mac asks for my password to use the “keychain.”"><p>That’s Programs For You (Email Assistant) opening the app password it saved in your Mac’s Keychain. Type your Mac password and click <b>Always Allow</b>. You may see this once after each update.</p></FaqItem>
+      <FaqItem q="Screen Assistant says it can’t see my screen."><p>Open <Path>System Settings → Privacy &amp; Security → Screen &amp; System Audio Recording</Path> and turn on <b>Programs For You</b>, then quit it and open it again. If it’s already on but still doesn’t work, select Programs For You in that list, click <b>−</b> to remove it, then open Programs For You and allow it again.</p></FaqItem>
       <FaqItem q="How do I update an app?"><p>Open the app and click <b>Check for Updates</b>. If there’s a newer version, the app downloads it and installs it, and all your settings stay. Nothing updates in the background without you. If you have an older version that doesn’t have this button, download the app again from the <a href="/programs-for-you">Programs For You App</a> page, drag it into Applications, and choose <b>Replace</b>. Keep the app in your Applications folder.</p></FaqItem>
       <FaqItem q="How do I uninstall an app?"><p>Click the app’s button at the top of your screen and choose <b>Quit</b>. Then drag the app from Applications to the Trash.</p></FaqItem>
       <FaqItem q="Does it work on Windows, iPhone, iPad, or Chromebook?"><p>Windows, yes: get <a href="/programs-for-you#windows">Programs For You for Windows</a>, which has its own install steps on that page. iPhone, iPad, and Chromebook aren’t supported right now.</p></FaqItem>

@@ -28,8 +28,14 @@
   let doneId = $state('');
   let doneEmail = $state('');
   let tickets = $state([]);
+  let about = $state('');
 
-  const say = (text) => { msg = text; };
+  // Show a message; if it's about one field, mark that field invalid, point it at the message, and focus it.
+  const say = (text, el) => {
+    msg = text;
+    if (el) { el.setAttribute('aria-invalid', 'true'); el.setAttribute('aria-describedby', 't-msg'); el.focus(); }
+  };
+  const clearInvalid = () => form.querySelectorAll('[aria-invalid]').forEach((el) => { el.removeAttribute('aria-invalid'); el.removeAttribute('aria-describedby'); });
 
   function newTicketNumber() {
     const letters = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // no 0/O or 1/I mix-ups
@@ -57,11 +63,12 @@
     const f = form.elements;
     if (f.company.value) return; // a bot filled the hidden box
     const email = f.email.value.trim();
-    if (f.name.value.trim().length < 1) { f.name.focus(); return say('Please type your name.'); }
-    if (f.summary.value.trim().length < 5) { f.summary.focus(); return say('Please write a short summary of the problem or question.'); }
-    if (!f.app.value) return say('Please choose what your ticket is about.');
+    clearInvalid();
+    if (f.name.value.trim().length < 1) return say('Please type your name.', f.name);
+    if (f.summary.value.trim().length < 5) return say('Please write a short summary of the problem or question.', f.summary);
+    if (!f.app.value) return say('Please choose what your ticket is about.', f.app);
     if (f.app.value === 'Joining') { location.href = '/apply'; return; }
-    if (!EMAIL_OK.test(email)) { f.email.focus(); return say('Please type your email address so we can reply to you.'); }
+    if (!EMAIL_OK.test(email)) return say('Please type your email address so we can reply to you.', f.email);
 
     const id = newTicketNumber();
     f.ticket.value = id;
@@ -89,12 +96,14 @@
     msg = '';
     tickets = history();
     await tick();
+    done.focus({ preventScroll: true });
     done.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
   function another() {
     const email = form.elements.email.value, name = form.elements.name.value;
     form.reset();
+    about = '';
     form.elements.email.value = email;
     form.elements.name.value = name;
     sent = false;
@@ -116,21 +125,22 @@
         <div class={field}><label class={fieldLabel} for="t-summary">Summary</label>
           <textarea class={cn(input, textarea)} id="t-summary" name="summary" rows="5" maxlength="2000" placeholder="What’s wrong, or what’s your question?" required></textarea></div>
         <div class={field}><label class={fieldLabel} for="t-app">What’s it about?</label>
-          <select class={cn(input, select)} id="t-app" name="app" required onchange={(e) => { if (e.currentTarget.value === 'Joining') location.href = '/apply'; }}><option value="">Choose one…</option><option>School Schedule</option><option>Email Assistant</option><option>Screen Assistant</option><option>TI-84 Evo games</option><option>The website</option><option>Something else</option><option value="Joining">Joining the team</option></select></div>
+          <select class={cn(input, select)} id="t-app" name="app" required onchange={(e) => (about = e.currentTarget.value)}><option value="">Choose one…</option><option>Programs For You for Mac</option><option>Programs For You for Windows</option><option>School Schedule</option><option>Email Assistant</option><option>Screen Assistant</option><option>TI-84 Evo games</option><option>The website</option><option>Something else</option><option value="Joining">Joining the team</option></select>
+          {#if about === 'Joining'}<span class={fieldHint}>To join the team, please use the <a href="/apply">application form</a> instead.</span>{/if}</div>
         <div class={field}><label class={fieldLabel} for="t-email">Email</label>
           <input class={input} id="t-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required>
           <span class={fieldHint}>We’ll reply to this address. We never share it.</span></div>
-        <FormMessage text={msg} />
+        <FormMessage id="t-msg" text={msg} />
         <Button type="submit" disabled={sending}>{sending ? 'Sending…' : 'Send ticket'}</Button>
       </form>
-      <div class={cn(cardCls, 'px-7 py-10 text-center')} bind:this={done} hidden={!sent}>
+      <div class={cn(cardCls, 'px-7 py-10 text-center focus:outline-none')} bind:this={done} hidden={!sent} tabindex="-1" role="status">
         <DoneCheck />
         <h2 class="mb-2">Ticket sent!</h2>
         <p>Your ticket number is <b>{doneId}</b>. We’ll email you at <b>{doneEmail}</b>, usually within a day or two. Keep the number in case you write back.</p>
         <Button variant="ghost" onclick={another}>Send another ticket</Button>
       </div>
       <Card class="mt-[18px]" hidden={tickets.length === 0}>
-        <h3 class="mb-2.5 text-base">Tickets you sent from this computer</h3>
+        <h2 class="mb-2.5 text-base">Tickets you sent from this computer</h2>
         <ul class="grid gap-2">
           {#each tickets as t}
             <li class="flex items-baseline gap-3 text-[.92rem]"><b>{t.id}</b><span class="min-w-0 flex-1 truncate text-muted">{t.subject}</span><time class="text-[.82rem] text-faint">{new Date(t.at).toLocaleDateString()}</time></li>

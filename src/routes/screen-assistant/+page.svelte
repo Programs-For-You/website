@@ -51,7 +51,7 @@
 </Section>
 
 <Section narrow id="how-to-use">
-  <SectionHead center={false} eyebrow="Instructions" title="How to use Screen Assistant" />
+  <SectionHead eyebrow="Instructions" title="How to use Screen Assistant" />
   {#if soon}
     <Callout tone="info"><Icon name="info" /><p>Screen Assistant is coming soon. These steps show how it will work when it launches.</p></Callout>
   {/if}
@@ -65,7 +65,7 @@
   <Steps class="mt-9">
     <Step n={1} title="Install it"><p>Download the app and open it the first time by following the <a href="/install">install guide</a>.</p></Step>
     <Step n={2} title="Let it see your screen">
-      <p>The first time, your Mac asks whether Screen Assistant can record your screen. Click <b>Open System Settings</b>, turn on <b>Screen Assistant</b> under <Path>Privacy &amp; Security → Screen &amp; System Audio Recording</Path>, then click <b>Quit &amp; Reopen</b>.</p>
+      <p>The first time, your Mac asks whether Programs For You can record your screen. Click <b>Open System Settings</b>, turn on <b>Programs For You</b> under <Path>Privacy &amp; Security → Screen &amp; System Audio Recording</Path>, then click <b>Quit &amp; Reopen</b>.</p>
       <p class="text-[.9rem]">“Record” sounds scary, but it only takes one picture each time you open it. It never records video.</p>
     </Step>
     <Step n={3} title="Open it from anywhere"><p>Press <kbd>⌥</kbd> <kbd>Space</kbd> (Option and Space together). It looks at the window you’re using and shows a small picture of it, so you know what it sees. Press <kbd>⌥</kbd> <kbd>Space</kbd> again or <kbd>Esc</kbd> to close it.</p></Step>
@@ -82,10 +82,10 @@
 
   <h2 class="mt-16 text-2xl">Questions</h2>
   <div class="mt-4 grid gap-2.5">
-    <FaqItem q="It says it can’t see my screen."><p>Open <Path>System Settings → Privacy &amp; Security → Screen &amp; System Audio Recording</Path> and turn on <b>Screen Assistant</b>, then quit it and open it again. If it’s already on but still doesn’t work, select Screen Assistant in that list, click <b>−</b> to remove it, then open Screen Assistant and allow it again.</p></FaqItem>
+    <FaqItem q="It says it can’t see my screen."><p>Open <Path>System Settings → Privacy &amp; Security → Screen &amp; System Audio Recording</Path> and turn on <b>Programs For You</b>, then quit it and open it again. If it’s already on but still doesn’t work, select Programs For You in that list, click <b>−</b> to remove it, then open Programs For You and allow it again.</p></FaqItem>
     <FaqItem q="Pressing ⌥ Space doesn’t open it."><p>Another app may already use that shortcut. Settings shows a message if so. Pick a different shortcut in Settings, or click the button at the top of your screen.</p></FaqItem>
     <FaqItem q="It says Apple Intelligence isn’t available."><p>Turn it on in <Path>System Settings → Apple Intelligence &amp; Siri</Path>. If it was just turned on, it may still be downloading, so try again later. Macs that can’t run Apple Intelligence can use a Claude API key instead (step 9).</p></FaqItem>
-    <FaqItem q="My Mac sometimes asks again if Screen Assistant can see my screen."><p>That’s normal. macOS checks in now and then about apps that can see your screen. Click <b>Allow</b> to keep using it.</p></FaqItem>
+    <FaqItem q="My Mac sometimes asks again if Programs For You can see my screen."><p>That’s normal. macOS checks in now and then about apps that can see your screen. Click <b>Allow</b> to keep using it.</p></FaqItem>
   </div>
 </Section>
 

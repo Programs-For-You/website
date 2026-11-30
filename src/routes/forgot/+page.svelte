@@ -8,6 +8,8 @@
   import { card } from '#lib/admin.js';
 
   let { form } = $props();
+  let busy = $state(false);
+  const pending = () => { busy = true; return async ({ update }) => { await update(); busy = false; }; };
 </script>
 
 <svelte:head><title>Reset password · Programs For You</title><meta name="robots" content="noindex, nofollow"></svelte:head>
@@ -19,11 +21,11 @@
     {#if form?.ok}
       <div class={card}><p class="m-0">If that email has an account, a reset link is on its way. It works for 1 hour.</p></div>
     {:else}
-      <form class={card} method="POST" use:enhance>
+      <form class={card} method="POST" use:enhance={pending}>
         <div class={field}><label class={fieldLabel} for="email">Email</label>
           <input class={input} id="email" name="email" type="email" autocomplete="username" required></div>
         <FormMessage text={form?.error ?? ''} />
-        <Button type="submit">Send reset link</Button>
+        <Button type="submit" disabled={busy}>{busy ? 'Sending…' : 'Send reset link'}</Button>
         <p class={fine}><a href="/login">Back to log in</a></p>
       </form>
     {/if}

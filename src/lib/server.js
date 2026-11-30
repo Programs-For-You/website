@@ -18,6 +18,21 @@ export function getDb() {
 
 // Login and accounts live in #lib/auth.js.
 
+/**
+ * True if this visitor (by IP) has gone over a Workers rate limit from wrangler.jsonc ("ratelimits"): FORM_LIMIT for the
+ * public forms, LOGIN_LIMIT for logging in and password resets. If the binding is missing (e.g. `vite dev`), never limited.
+ */
+export async function limited(request, name) {
+  const rl = env[name];
+  if (!rl?.limit) return false;
+  try {
+    const ip = request.headers.get('cf-connecting-ip') ?? 'unknown';
+    return !(await rl.limit({ key: `${name}:${ip}` })).success;
+  } catch { return false; }
+}
+
+export const tooMany = () => json({ ok: false, message: 'Too many tries. Please wait a minute and try again.' }, { status: 429 });
+
 const oneLine = (v) => String(v ?? '').replace(/[\r\n]+/g, ' ').trim();
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const FROM = () => `${SITE.name} <notifications@${SITE.domain}>`;
@@ -73,7 +88,7 @@ export const accountMail = ({ to, subject, heading, paragraphs, button, key }) =
 
 /** Every active admin (level 1 and 2), plus anyone listed in the optional NOTIFY_TO secret (comma-separated). */
 async function adminEmails() {
-  const { results: admins } = await getDb().prepare("SELECT email FROM users WHERE role IN ('admin1', 'admin2') AND disabled = 0 AND pw_hash IS NOT NULL").all().catch(() => ({ results: [] }));
+  const { results: admins } = await getDb().prepare("SELECT email FROM users WHERE role IN ('admin1', 'admin2') AND disabled = 0 AND (pw_hash IS NOT NULL OR google_sub IS NOT NULL)").all().catch(() => ({ results: [] }));
   const extra = (env.NOTIFY_TO ?? '').split(',').map((a) => a.trim().toLowerCase());
   return [...new Set([...admins.map((a) => a.email.toLowerCase()), ...extra].filter((a) => EMAIL_OK.test(a)))];
 }

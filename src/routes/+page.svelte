@@ -26,7 +26,7 @@
 
   const how = [
     { title: '1. One app for everything', paths: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>', body: 'No email, no password, and no account. Programs For You has School Schedule, Email Assistant, and Screen Assistant inside.' },
-    { title: '2. Download and open', paths: '<path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/>', body: 'Download the app and follow the <a href="/install">install guide</a>. The first time, your Mac asks you to allow it.' },
+    { title: '2. Download and open', paths: '<path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/>', body: 'Download the app and follow the <a href="/install">install guide</a>. The first time, your Mac asks you to allow it. On Windows, see the <a href="/programs-for-you#windows">Windows steps</a>.' },
     { title: '3. Click the button up top', paths: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 8.5h18"/><path d="M15 6.25h3"/>', body: 'The app lives in the bar at the top of your screen. Click its button anytime.' }
   ];
   const why = [
@@ -55,7 +55,7 @@
 
 <Seo
   title="Programs For You: simple apps that make your day easier"
-  description="Free Mac apps for students: a school schedule with a live class countdown, an email assistant that writes replies, and a helper that sees your screen." jsonLd={[faqPage(HOME_FAQ), softwareApp('email-assistant'), softwareApp('screen-assistant')]} />
+  description="Free apps for students on Mac and Windows: a school schedule with a live class countdown, an email assistant that writes replies, and a helper that sees your screen." jsonLd={[faqPage(HOME_FAQ), softwareApp('email-assistant'), softwareApp('screen-assistant')]} />
 
 <HeroXL title="Simple apps that make your day easier." text="Your school schedule, your email, and a helper that can see your screen, all one click away. Free, simple, and private.">
   {#snippet note()}Free{/snippet}

@@ -1,10 +1,11 @@
 import { json } from '@sveltejs/kit';
-import { bad, str, welcomeMail, getDb, EMAIL_OK } from '#lib/server.js';
+import { bad, str, limited, tooMany, welcomeMail, getDb, EMAIL_OK } from '#lib/server.js';
 
 export const prerender = false;
 
 // Newsletter signup. A repeat signup does nothing (no second email); someone who unsubscribed can sign up again.
 export async function POST({ request }) {
+  if (await limited(request, 'FORM_LIMIT')) return tooMany();
   const f = await request.formData();
   if (f.get('company')) return json({ ok: true }); // honeypot
   const email = str(f.get('email'), 320).toLowerCase();

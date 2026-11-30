@@ -70,7 +70,8 @@
       {#if !standalone}<Sidebar class="max-lg:hidden" {sections} counts={counts} active={tab} onselect={pick} />{/if}
       <div class={cn('min-w-0', tab !== 'people' && tab !== 'accounts' && tab !== 'volunteers' && 'max-w-[820px]')}>
       {#if standalone}
-        <button type="button" class="fixed top-[calc(12px+env(safe-area-inset-top))] right-3 z-50 grid size-11 cursor-pointer place-items-center rounded-full border border-border-strong bg-bg text-ink" aria-label="Settings" aria-expanded={settingsOpen} onclick={() => (settingsOpen = !settingsOpen)}>
+        <!-- Below the site header (which is fixed at the top, z-100), so the header can't cover it. -->
+        <button type="button" class="fixed top-[calc(96px+env(safe-area-inset-top))] right-3 z-[102] grid size-11 cursor-pointer place-items-center rounded-full border border-border-strong bg-bg text-ink" aria-label="Settings" aria-expanded={settingsOpen} onclick={() => (settingsOpen = !settingsOpen)}>
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-[22px]" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M11.078 2.25c-.917 0-1.699.663-1.85 1.567L9.05 4.889c-.02.12-.115.26-.297.348a7.493 7.493 0 0 0-.986.57c-.166.115-.334.126-.45.083L6.3 5.508a1.875 1.875 0 0 0-2.282.819l-.922 1.597a1.875 1.875 0 0 0 .432 2.385l.84.692c.095.078.17.229.154.43a7.598 7.598 0 0 0 0 1.139c.015.2-.059.352-.153.43l-.841.692a1.875 1.875 0 0 0-.432 2.385l.922 1.597a1.875 1.875 0 0 0 2.282.818l1.019-.382c.115-.043.283-.031.45.082.312.214.641.405.985.57.182.088.277.228.297.35l.178 1.071c.151.904.933 1.567 1.85 1.567h1.844c.916 0 1.699-.663 1.85-1.567l.178-1.072c.02-.12.114-.26.297-.349.344-.165.673-.356.985-.57.167-.114.335-.125.45-.082l1.02.382a1.875 1.875 0 0 0 2.28-.819l.923-1.597a1.875 1.875 0 0 0-.432-2.385l-.84-.692c-.095-.078-.17-.229-.154-.43a7.614 7.614 0 0 0 0-1.139c-.016-.2.059-.352.153-.43l.84-.692c.708-.582.891-1.59.433-2.385l-.922-1.597a1.875 1.875 0 0 0-2.282-.818l-1.02.382c-.114.043-.282.031-.449-.083a7.49 7.49 0 0 0-.985-.57c-.183-.087-.277-.227-.297-.348l-.179-1.072a1.875 1.875 0 0 0-1.85-1.567h-1.843ZM12 15.75a3.75 3.75 0 1 0 0-7.5 3.75 3.75 0 0 0 0 7.5Z" /></svg>
         </button>
       {:else}
@@ -80,7 +81,7 @@
         </div>
       {/if}
       <!-- Always mounted (it asks for notification permission on first open); in the installed app it lives in the settings panel. -->
-      <div class={cn(standalone && 'fixed top-[calc(64px+env(safe-area-inset-top))] right-3 left-3 z-50 mx-auto max-w-[420px] flex-col gap-4 rounded-[20px] border border-border-strong bg-bg p-4 shadow-[0_10px_30px_rgba(0,0,0,.15)]', standalone && (settingsOpen ? 'flex' : 'hidden'))}>
+      <div class={cn(standalone && 'fixed top-[calc(148px+env(safe-area-inset-top))] right-3 left-3 z-[102] mx-auto max-w-[420px] flex-col gap-4 rounded-[20px] border border-border-strong bg-bg p-4 shadow-[0_10px_30px_rgba(0,0,0,.15)]', standalone && (settingsOpen ? 'flex' : 'hidden'))}>
         <NotifyToggle vapidKey={data.vapidKey} />
         {#if standalone}
           <div class="flex items-center justify-between gap-3 border-t border-border pt-4">
@@ -92,9 +93,9 @@
       <FormMessage text={form?.message ?? ''} kind="ok" />
       <FormMessage text={form?.error ?? ''} />
 
-      <div class={cn('mb-5 flex flex-wrap gap-2', standalone ? 'hidden' : 'lg:hidden')} role="tablist">
+      <div class={cn('mb-5 flex flex-wrap gap-2', standalone ? 'hidden' : 'lg:hidden')}>
         {#each sections as s (s.id)}
-          <button type="button" role="tab" aria-selected={tab === s.id} class={tabCls(tab === s.id)} onclick={() => (tab = s.id)}>
+          <button type="button" aria-pressed={tab === s.id} class={tabCls(tab === s.id)} onclick={() => (tab = s.id)}>
             {s.label} <span class="opacity-70">({counts[s.id]})</span>
           </button>
         {/each}
@@ -105,7 +106,7 @@
       {:else if tab === 'volunteers'}
         <VolunteersEditor volunteers={data.volunteers} />
       {:else if tab === 'accounts'}
-        <AccountsEditor users={data.users} me={data.me} />
+        <AccountsEditor users={data.users} requests={data.requests} me={data.me} />
       {:else if tab === 'newsletter'}
         <NewsletterPanel subscribers={data.subscribers} />
       {:else if tab === 'downloads'}

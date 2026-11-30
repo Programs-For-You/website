@@ -1,11 +1,12 @@
 import { json } from '@sveltejs/kit';
-import { bad, str, notify, confirmToSender, mayConfirm, getDb, EMAIL_OK } from '#lib/server.js';
+import { bad, str, limited, tooMany, notify, confirmToSender, mayConfirm, getDb, EMAIL_OK } from '#lib/server.js';
 import { pushAdmins } from '#lib/push.js';
 import { SITE } from '#lib/config.js';
 
 export const prerender = false;
 
 export async function POST({ request }) {
+  if (await limited(request, 'FORM_LIMIT')) return tooMany();
   const f = await request.formData();
   if (f.get('company')) return json({ ok: true }); // honeypot: pretend it worked
   const a = {

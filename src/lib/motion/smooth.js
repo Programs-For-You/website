@@ -10,7 +10,9 @@ export async function startSmoothScroll() {
   if (lenis || reducedMotion()) return () => {};
   const [{ default: Lenis }, { gsap, ScrollTrigger }] = await Promise.all([import('lenis'), loadGsap()]);
   if (lenis) return () => {};
-  lenis = new Lenis({ lerp: 0.1, duration: 1.2, autoRaf: false, anchors: true });
+  // Anchor links stop below the fixed header (matches scroll-padding-top in app.css).
+  const offset = matchMedia('(min-width: 1025px)').matches ? -130 : -110;
+  lenis = new Lenis({ lerp: 0.1, duration: 1.2, autoRaf: false, anchors: { offset } });
   lenis.on('scroll', ScrollTrigger.update);
   const tick = (time) => lenis.raf(time * 1000);
   gsap.ticker.add(tick);

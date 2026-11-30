@@ -53,7 +53,8 @@ export const APPS = [
     file: '/downloads/ProgramsForYou-Mac-1.0.0.zip',
     size: '4.5 MB',
     history: [
-      { version: '1.0.0', fixed: 'Uses much less battery: the class countdown updates once a minute instead of every second.', added: 'Programs For You 1.0.0, for Mac and Windows: one icon with School Schedule, Email Assistant, and Screen Assistant inside. A new look that matches programsforyou.com, with Dark, Light, and five accent colors. School Calendar: type each class once, minis, your Schoology calendar for days off, a class bar in the corner, quick-note homework, and a study plan.' },
+      // label: shown instead of "Version 1.0.0", since this is the Programs For You version, not the old Email Assistant one.
+      { version: '1.0.0', label: 'Programs For You 1.0.0', fixed: '', added: 'Email Assistant is now inside Programs For You, for Mac and Windows: one icon with School Schedule, Email Assistant, and Screen Assistant inside. A new look that matches programsforyou.com, with Dark, Light, and five accent colors.' },
       { version: '1.2.3', fixed: 'It now opens with a welcome card instead of Settings when you haven’t added an email yet.', added: 'On screen: open any email, even school email, and it reads that email and writes replies for you to copy and paste. Settings now say clearly that the daily summary works with personal email only.' },
     ],
     requires: 'macOS 26 Tahoe or newer · Mac with Apple silicon (M1 or later)',
@@ -71,7 +72,8 @@ export const APPS = [
     file: '/downloads/ProgramsForYou-Mac-1.0.0.zip',
     size: '4.5 MB',
     history: [
-      { version: '1.0.0', fixed: 'Uses much less battery: the class countdown updates once a minute instead of every second.', added: 'Programs For You 1.0.0, for Mac and Windows: one icon with School Schedule, Email Assistant, and Screen Assistant inside. A new look that matches programsforyou.com, with Dark, Light, and five accent colors. School Calendar: type each class once, minis, your Schoology calendar for days off, a class bar in the corner, quick-note homework, and a study plan.' },
+      // label: shown instead of "Version 1.0.0", since this is the Programs For You version, not the old Screen Assistant one.
+      { version: '1.0.0', label: 'Programs For You 1.0.0', fixed: '', added: 'Screen Assistant is now inside Programs For You, for Mac and Windows: one icon with School Schedule, Email Assistant, and Screen Assistant inside. A new look that matches programsforyou.com, with Dark, Light, and five accent colors.' },
       { version: '1.1.2', fixed: 'Automatic updates are more reliable: they also check right after your Mac wakes up.', added: 'If the app is running from your Downloads folder, it offers to move itself to Applications so it can keep updating.' },
     ],
     requires: 'macOS 26 Tahoe or newer · Mac with Apple silicon (M1 or later)',

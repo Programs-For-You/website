@@ -1,4 +1,5 @@
 import { fail, redirect } from '@sveltejs/kit';
+import { limited } from '#lib/server.js';
 import { findToken, changePassword, passwordProblem } from '#lib/auth.js';
 
 export const prerender = false;
@@ -11,6 +12,7 @@ export async function load({ url }) {
 
 export const actions = {
   default: async ({ request, url }) => {
+    if (await limited(request, 'LOGIN_LIMIT')) return fail(429, { error: 'Too many tries. Please wait a minute and try again.' });
     const who = await findToken(url.searchParams.get('token'));
     if (!who) return fail(400, { error: 'This link has expired or was already used. Ask for a new one.' });
     const f = await request.formData();

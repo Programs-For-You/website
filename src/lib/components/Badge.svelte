@@ -7,7 +7,7 @@
 <span
   class={cn(
     'inline-flex h-7 items-center rounded-lg px-2.5 font-mono text-mono leading-none uppercase',
-    tone === 'soon' ? 'bg-warn-soft text-warn' : tone === 'ok' ? 'bg-lime text-ink' : 'bg-surface text-ink',
+    tone === 'soon' ? 'bg-warn-soft text-warn' : tone === 'ok' ? 'bg-lime text-on-ink' : 'bg-surface text-ink',
     cls
   )}
   {...rest}>{@render children?.()}</span>

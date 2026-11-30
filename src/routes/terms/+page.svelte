@@ -1,22 +1,21 @@
 <script>
   import Seo from '#lib/components/Seo.svelte';
-  import Eyebrow from '#lib/components/Eyebrow.svelte';
-  import Lead from '#lib/components/Lead.svelte';
+  import PageHead from '#lib/components/contact/PageHead.svelte';
   import Container from '#lib/components/Container.svelte';
   import Prose from '#lib/components/prose/Prose.svelte';
   import SummaryBox from '#lib/components/prose/SummaryBox.svelte';
   import { SITE } from '#lib/config.js';
 </script>
 
-<Seo title="Terms of Service · Programs For You" description="The Terms of Service for the Programs For You website and Mac apps. You must be 13 or older and accept them to use the site." />
+<Seo title="Terms of Service · Programs For You" description="The Terms of Service for the Programs For You website and Mac and Windows apps. You must be 13 or older and accept them to use the site." />
 
-<section class="pt-16 pb-7"><Container><Eyebrow>Legal</Eyebrow><h1>Terms of Service</h1><Lead class="m-0">Effective November 20, 2026</Lead></Container></section>
+<PageHead eyebrow="Legal" title="Terms of Service" lead="Effective November 20, 2026" />
 <section class="pt-2 pb-18"><Container>
 <Prose>
   <SummaryBox><p><b>The short version:</b> Programs For You owns everything it makes. The apps are free for your personal use. Don’t copy our code, apps, or website. We can change or stop anything at any time. If you copy our code or break these rules, we can take legal action. You must be 13 or older. By downloading our apps, you accept these Terms as a binding agreement.</p></SummaryBox>
 
   <h2>1. Agreeing to these Terms</h2>
-  <p>These Terms of Service (“Terms”) are a legally binding agreement between you and Programs For You (“we,” “us,” or “Programs For You”). They cover programsforyou.com, our Mac apps, and anything else we offer (together, the “Services”).</p>
+  <p>These Terms of Service (“Terms”) are a legally binding agreement between you and Programs For You (“we,” “us,” or “Programs For You”). They cover programsforyou.com, our Mac and Windows apps, and anything else we offer (together, the “Services”).</p>
   <p>You must accept these Terms to use the Services. When you download, install, or use any of the Services, you agree to these Terms and to our <a href="/privacy">Privacy Policy</a>. If you don’t agree, don’t use the Services.</p>
 
   <h2>2. Who owns Programs For You</h2>

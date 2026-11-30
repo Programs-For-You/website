@@ -5,6 +5,6 @@
 </script>
 
 <Card class="p-[22px]">
-  <h3 class="mb-2.5 text-[1.02rem]">{title}</h3>
+  <h2 class="mb-2.5 text-[1.02rem]">{title}</h2>
   {@render children?.()}
 </Card>

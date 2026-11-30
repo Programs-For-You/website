@@ -1,7 +1,6 @@
 <script>
   import Seo from '#lib/components/Seo.svelte';
-  import Eyebrow from '#lib/components/Eyebrow.svelte';
-  import Lead from '#lib/components/Lead.svelte';
+  import PageHead from '#lib/components/contact/PageHead.svelte';
   import Container from '#lib/components/Container.svelte';
   import Button from '#lib/components/Button.svelte';
 
@@ -34,7 +33,8 @@
 
 <Seo title="Brand kit · Programs For You" description="Logos, colors and fonts for Programs For You." noindex />
 
-<section class="pt-16 pb-7"><Container><Eyebrow>Brand</Eyebrow><h1>Brand kit</h1><Lead class="m-0">Our logo, colors and fonts, free to download</Lead></Container></section>
+<PageHead eyebrow="Brand" title="Brand kit" lead="Our logo, colors and fonts, free to download" />
+<p class="sr-only" aria-live="polite">{copied ? `Copied ${copied}` : ''}</p>
 
 <section class="pt-2 pb-12"><Container>
   <h2 class="mb-6">Logo</h2>

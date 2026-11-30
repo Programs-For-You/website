@@ -26,7 +26,12 @@
   let sent = $state(false);
   let doneEmail = $state('');
 
-  const say = (text) => { msg = text; };
+  // Show a message; if it's about one field, mark that field invalid, point it at the message, and focus it.
+  const say = (text, el) => {
+    msg = text;
+    if (el) { el.setAttribute('aria-invalid', 'true'); el.setAttribute('aria-describedby', 'a-msg'); el.focus(); }
+  };
+  const clearInvalid = () => form.querySelectorAll('[aria-invalid]').forEach((el) => { el.removeAttribute('aria-invalid'); el.removeAttribute('aria-describedby'); });
 
   onMount(() => {
     if (savedEmail()) form.elements.email.value = savedEmail();
@@ -43,12 +48,13 @@
     if (f.company.value) return; // a bot filled the hidden box
     if (sending) return; // already sending
     const email = f.email.value.trim();
-    if (!f.name.value.trim()) { f.name.focus(); return say('Please type your name.'); }
-    if (!EMAIL_OK.test(email)) { f.email.focus(); return say('Please type your email so we can get back to you.'); }
-    if (!f.grade.value) { f.grade.focus(); return say('Please choose your grade.'); }
-    if (!f.department.value) { f.department.focus(); return say('Please choose a department (or “Not sure yet”).'); }
-    if (!f['guardian-ok'].checked) { f['guardian-ok'].focus(); return say('Please check the box about your age and parent or guardian.'); }
-    if (f.why.value.trim().length < 20) { f.why.focus(); return say('Please tell us a little more about why you want to join (a sentence or two).'); }
+    clearInvalid();
+    if (!f.name.value.trim()) return say('Please type your name.', f.name);
+    if (!EMAIL_OK.test(email)) return say('Please type your email so we can get back to you.', f.email);
+    if (!f.grade.value) return say('Please choose your grade.', f.grade);
+    if (!f.department.value) return say('Please choose a department (or “Not sure yet”).', f.department);
+    if (!f['guardian-ok'].checked) return say('Please check the box about your age and parent or guardian.', f['guardian-ok']);
+    if (f.why.value.trim().length < 20) return say('Please tell us a little more about why you want to join (a sentence or two).', f.why);
 
     sending = true;
     let ok = true;
@@ -67,6 +73,7 @@
     sent = true;
     msg = '';
     await tick();
+    done.focus({ preventScroll: true });
     done.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 </script>
@@ -96,11 +103,11 @@
         <div class={field}><label class={fieldLabel} for="a-skills">Skills or experience <span class="text-faint">(optional)</span></label>
           <textarea class={cn(input, textarea)} id="a-skills" name="skills" rows="3" maxlength="1500" placeholder="Coding, design, video, writing, clubs… anything that helps."></textarea></div>
         <label class={cn(check, 'mb-3')}><input type="checkbox" name="guardian-ok" value="yes" required><span>I’m 13 or older. If I’m under 18, a parent or guardian knows I’m applying and says it’s OK.</span></label>
-        <FormMessage text={msg} />
+        <FormMessage id="a-msg" text={msg} />
         <Button type="submit" disabled={sending}>{sending ? 'Sending…' : 'Send application'}</Button>
         <p class={fine}>We only use this to look at your application, and only the owners of Programs For You can see it. <a href="/privacy">Privacy</a></p>
       </form>
-      <div class={cn(cardCls, 'px-7 py-10 text-center')} bind:this={done} hidden={!sent}>
+      <div class={cn(cardCls, 'px-7 py-10 text-center focus:outline-none')} bind:this={done} hidden={!sent} tabindex="-1" role="status">
         <DoneCheck />
         <h2 class="mb-2">Application sent!</h2>
         <p>Thanks for applying. We’ll email you at <b>{doneEmail}</b> after we read it.</p>

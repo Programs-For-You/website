@@ -101,7 +101,7 @@ export async function login(emailRaw, password) {
 
   // First login: until some Admin 1 can log in, the ADMIN_PASSWORD secret with any valid email creates (or finishes) the first Admin 1.
   if (emailOk(email) && env.ADMIN_PASSWORD && same(password, env.ADMIN_PASSWORD) && !user?.pw_hash) {
-    const { n } = await db.prepare("SELECT COUNT(*) AS n FROM users WHERE role = 'admin1' AND disabled = 0 AND pw_hash IS NOT NULL").first();
+    const { n } = await db.prepare("SELECT COUNT(*) AS n FROM users WHERE role = 'admin1' AND disabled = 0 AND (pw_hash IS NOT NULL OR google_sub IS NOT NULL)").first();
     if (n === 0) {
       const hash = await hashPassword(password);
       if (user) await db.prepare("UPDATE users SET pw_hash = ?, role = 'admin1', disabled = 0, failed = 0, locked_until = 0 WHERE id = ?").bind(hash, user.id).run();
@@ -121,8 +121,19 @@ export async function login(emailRaw, password) {
   return { user };
 }
 
-/** Where to send someone after logging in: the page they asked for (same site only), else their home. */
-export const landing = (user, next) => (/^\/(?!\/)/.test(next ?? '') ? next : isAdminRole(user.role) ? '/admin' : '/account');
+/** Where to send someone after logging in: the page they asked for (same site only), else their home.
+ *  Parsed as a real URL, so tricks like `/\evil.com` or `/\t/evil.com` (which browsers read as //evil.com) are refused. */
+export function landing(user, next) {
+  const home = isAdminRole(user.role) ? '/admin' : '/account';
+  if (!next || !next.startsWith('/')) return home;
+  try {
+    const base = 'https://x.invalid';
+    const u = new URL(next, base);
+    const path = u.pathname + u.search + u.hash;
+    // After URL clean-up a path like /a/..//evil.com becomes //evil.com, so check the result too.
+    return u.origin === base && !/[\\\s]/.test(next) && !path.startsWith('//') ? path : home;
+  } catch { return home; }
+}
 
 /** Sets a new password, uses up any invite/reset links, and logs this person out of every browser. */
 export async function changePassword(userId, password) {
@@ -171,10 +182,85 @@ export async function sendLink(origin, user, kind) {
     heading: invite ? 'Welcome aboard' : 'Reset your password',
     paragraphs: [
       `Hi ${first},`,
-      invite ? `An account was made for you on ${SITE.name}. Choose your password with the button below (the link works for 7 days).`
+      invite ? `An account was made for you on ${SITE.name}. Choose your password with the button below (the link works for 7 days). If this address is a Google account, you can skip that and use “Sign in with Google” on the login page.`
              : 'Someone asked to reset your password. Choose a new one with the button below (the link works for 1 hour). If that wasn’t you, ignore this email and nothing changes.'
     ],
     button: { label: invite ? 'Choose my password' : 'Choose a new password', url: link }
   });
   return { sent, link };
+}
+
+// ---------- Sign in with Google (admins only) ----------
+// Plain OAuth 2.0 code flow with PKCE, no library. Needs the GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET secrets.
+// The ID token comes straight from Google's token endpoint over HTTPS in exchange for our client secret, so (as Google's docs allow)
+// its claims are checked but its signature isn't.
+const OAUTH_COOKIE = 'pfy-oauth';
+const b64url = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const fromB64url = (s) => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0)));
+
+export const googleOn = () => Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
+const redirectUri = (url) => `${url.origin}/login/google/callback`;
+
+/** The Google sign-in page to send the browser to. Remembers state, the PKCE verifier and `next` in a 10-minute cookie. */
+export async function googleStart(cookies, url) {
+  const state = randomHex(16), verifier = randomHex(32);
+  const challenge = b64url(await crypto.subtle.digest('SHA-256', enc.encode(verifier)));
+  const next = url.searchParams.get('next') ?? '';
+  cookies.set(OAUTH_COOKIE, JSON.stringify({ state, verifier, next: next.slice(0, 500) }),
+    { path: '/login/google', httpOnly: true, sameSite: 'lax', secure: url.protocol === 'https:', maxAge: 600 });
+  const q = new URLSearchParams({
+    client_id: env.GOOGLE_CLIENT_ID, redirect_uri: redirectUri(url), response_type: 'code', scope: 'openid email profile',
+    state, code_challenge: challenge, code_challenge_method: 'S256', prompt: 'select_account'
+  });
+  return `https://accounts.google.com/o/oauth2/v2/auth?${q}`;
+}
+
+/** Finishes the Google round trip. Returns { sub, email, name, next } for a verified Google email, or null. */
+export async function googleFinish(cookies, url) {
+  let saved = null;
+  try { saved = JSON.parse(cookies.get(OAUTH_COOKIE) ?? 'null'); } catch {}
+  cookies.delete(OAUTH_COOKIE, { path: '/login/google' });
+  const code = url.searchParams.get('code'), state = url.searchParams.get('state') ?? '';
+  if (!saved?.state || !code || !same(state, saved.state)) return null;
+
+  const res = await fetch('https://oauth2.googleapis.com/token', {
+    method: 'POST',
+    headers: { 'content-type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      code, client_id: env.GOOGLE_CLIENT_ID, client_secret: env.GOOGLE_CLIENT_SECRET,
+      redirect_uri: redirectUri(url), grant_type: 'authorization_code', code_verifier: saved.verifier
+    })
+  });
+  if (!res.ok) { console.error('google token', res.status, (await res.text()).slice(0, 200)); return null; }
+  const { id_token } = await res.json();
+  let c;
+  try { c = JSON.parse(fromB64url(String(id_token).split('.')[1])); } catch { return null; }
+  const issOk = c.iss === 'https://accounts.google.com' || c.iss === 'accounts.google.com';
+  if (!issOk || c.aud !== env.GOOGLE_CLIENT_ID || !(c.exp > now()) || c.email_verified !== true || !c.sub) return null;
+  const email = cleanEmail(c.email);
+  if (!emailOk(email)) return null;
+  return { sub: String(c.sub), email, name: String(c.name || email.split('@')[0]).trim().slice(0, 100), next: saved.next };
+}
+
+/**
+ * What a verified Google sign-in leads to:
+ *  { user }     an active admin account (matched by Google id, else by email; the Google id is saved on first use)
+ *  { denied }   the account exists but is turned off
+ *  { requested, isNew }  no account: an access request is saved (or was already there) for an Admin 1 to approve.
+ */
+export async function googleAccount({ sub, email, name }) {
+  const db = getDb();
+  let user = await db.prepare('SELECT * FROM users WHERE google_sub = ?').bind(sub).first();
+  if (!user) {
+    user = await db.prepare('SELECT * FROM users WHERE email = ?').bind(email).first();
+    // An email match that is already tied to a different Google account isn't this person.
+    if (user?.google_sub && user.google_sub !== sub) return { denied: true };
+    if (user) await db.prepare('UPDATE users SET google_sub = ? WHERE id = ?').bind(sub, user.id).run();
+  }
+  if (user) return user.disabled || !isAdminRole(user.role) ? { denied: true } : { user };
+
+  const { meta } = await db.prepare(
+    'INSERT INTO access_requests (email, name, google_sub) VALUES (?, ?, ?) ON CONFLICT(email) DO NOTHING'
+  ).bind(email, name, sub).run();
+  return { requested: true, isNew: meta.changes > 0 };
 }

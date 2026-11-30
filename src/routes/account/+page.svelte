@@ -8,6 +8,8 @@
   import { card, ROLE_LABEL } from '#lib/admin.js';
 
   let { data, form } = $props();
+  let busy = $state(false);
+  const pending = () => { busy = true; return async ({ update }) => { await update(); busy = false; }; };
 </script>
 
 <svelte:head><title>Your account · Programs For You</title><meta name="robots" content="noindex, nofollow"></svelte:head>
@@ -17,7 +19,7 @@
 <section class="pt-2 pb-18">
   <Container class="grid max-w-[520px] gap-5">
     {#if data.user.role.startsWith('admin')}<div class={card}><a href="/admin">Open the admin dashboard →</a></div>{/if}
-    <form class={card} method="POST" action="?/password" use:enhance>
+    <form class={card} method="POST" action="?/password" use:enhance={pending}>
       <h2 class="mb-4 text-[1.1rem]">Change your password</h2>
       <div class={field}><label class={fieldLabel} for="cur">Current password</label>
         <input class={input} id="cur" name="current" type="password" autocomplete="current-password" required></div>
@@ -28,7 +30,7 @@
         <input class={input} id="again" name="again" type="password" autocomplete="new-password" minlength="10" required></div>
       <FormMessage kind="ok" text={form?.message ?? ''} />
       <FormMessage text={form?.error ?? ''} />
-      <Button type="submit">Change password</Button>
+      <Button type="submit" disabled={busy}>{busy ? 'Saving…' : 'Change password'}</Button>
     </form>
     <form method="POST" action="?/logout" use:enhance><Button type="submit" variant="outline">Log out</Button></form>
   </Container>

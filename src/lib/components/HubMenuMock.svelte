@@ -30,15 +30,15 @@
     </div>
     <div class="mx-3 flex gap-1 rounded-[10px] bg-surface-2 p-[3px] text-[12px]">
       <span class="flex h-7 flex-1 items-center justify-center gap-1.5 rounded-lg bg-surface font-semibold text-ink">
-        <svg class="size-3.5" {...svg}><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></svg> School Schedule
+        <svg class="size-3.5 max-[400px]:hidden" {...svg}><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></svg> School Schedule
       </span>
       <span class="flex h-7 flex-1 items-center justify-center gap-1.5 text-muted">
-        <svg class="size-3.5" {...svg}><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg> Email Assistant
+        <svg class="size-3.5 max-[400px]:hidden" {...svg}><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg> Email Assistant
         <b class="rounded-full bg-accent px-1.5 text-[10px] text-bg">2</b>
       </span>
     </div>
     <div class="px-3.5 pt-3 pb-2">
-      <div class="rounded-lg bg-[#1f9d55] px-3 py-2 text-white">
+      <div class="rounded-lg bg-[#15803d] px-3 py-2 text-white">
         <p class="m-0 text-[11px] opacity-85">Now · Period 3</p>
         <p class="m-0 text-[17px] font-bold leading-tight">Biology</p>
         <p class="m-0 text-[11px] opacity-85">11:42 left · Next: Lunch</p>

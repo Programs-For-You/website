@@ -7,6 +7,7 @@
   import Footer from '#lib/components/Footer.svelte';
   import { startSmoothScroll, getLenis } from '#lib/motion/smooth.js';
   import { initReveal, stopReveal } from '#lib/motion/reveal.js';
+  import { loadGsap } from '#lib/motion/gsap.js';
   import { DARK_HERO } from '#lib/chrome.js';
   import { organization, website } from '#lib/seo.js';
   // Who we are and what the site is: on every page, for search and answer engines.
@@ -35,9 +36,13 @@
     startSmoothScroll()
       .then((s) => (stop = s))
       .catch(() => document.documentElement.classList.remove('js-motion'));
-    // Failsafe: if the reveal code never ran, never leave content hidden.
+    // Failsafe: if the motion code hasn't loaded (or a headline was never split) after 4 seconds, show everything
+    // without animation instead of leaving it hidden.
+    let gsapReady = false;
+    loadGsap().then(() => (gsapReady = true)).catch(() => {});
     const failsafe = setTimeout(() => {
-      if (!document.querySelector('[data-reveal].is-revealed') && !document.querySelector('[data-reveal]:not(.is-revealed)')) return;
+      if (!gsapReady) document.documentElement.classList.remove('js-motion');
+      document.querySelectorAll('[data-lines]:not(.is-split)').forEach((el) => el.classList.add('is-split'));
     }, 4000);
     return () => { clearTimeout(failsafe); stop(); stopReveal(); };
   });

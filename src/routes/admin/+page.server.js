@@ -1,6 +1,8 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { env } from 'cloudflare:workers';
-import { EMAIL_OK, sendNewsletter, getDb } from '#lib/server.js';
+import { EMAIL_OK, sendNewsletter, getDb, accountMail } from '#lib/server.js';
+import { SITE } from '#lib/config.js';
+import { ROLE_LABEL } from '#lib/admin.js';
 import { getUser, isAdmin, isAdmin1, isAdminRole, endSession, sendLink, cleanEmail, ROLES } from '#lib/auth.js';
 
 export const prerender = false;
@@ -20,19 +22,21 @@ export async function load({ cookies }) {
   if (!isAdminRole(user.role)) redirect(303, '/account');
   const full = user.role === 'admin1';
   const none = Promise.resolve([]);
-  const [tickets, applications, people, users, volunteers, downloads, subscribers] = await Promise.all([
+  const [tickets, applications, people, users, volunteers, downloads, subscribers, requests] = await Promise.all([
     all('SELECT id, name, email, app, summary, created_at FROM tickets ORDER BY created_at DESC, rowid DESC LIMIT 200'),
     all('SELECT id, name, email, grade, role, department, why, skills, created_at, read_at FROM applications ORDER BY created_at DESC, id DESC LIMIT 200'),
     full ? all('SELECT id, sort, name, title, note, founder, soon FROM people ORDER BY sort, id') : none,
-    full ? all('SELECT id, email, name, role, disabled, pw_hash IS NOT NULL AS active FROM users ORDER BY role, name') : none,
+    full ? all('SELECT id, email, name, role, disabled, pw_hash IS NOT NULL AS active, google_sub IS NOT NULL AS google FROM users ORDER BY role, name') : none,
     full ? all('SELECT id, name, email, grade, department, note, listed FROM volunteers ORDER BY department, name') : none,
     all('SELECT file, count, last_at FROM downloads ORDER BY count DESC'),
-    full ? all('SELECT id, email, unsubscribed, created_at FROM subscribers ORDER BY created_at DESC, id DESC LIMIT 2000') : none
+    full ? all('SELECT id, email, unsubscribed, created_at FROM subscribers ORDER BY created_at DESC, id DESC LIMIT 2000') : none,
+    full ? all('SELECT id, email, name, created_at FROM access_requests WHERE declined = 0 ORDER BY created_at, id') : none
   ]);
   return {
     authed: true, level: full ? 1 : 2, me: user.id,
     people: people.map((p) => ({ ...p, founder: Boolean(p.founder), soon: Boolean(p.soon) })),
-    users: users.map((u) => ({ ...u, disabled: Boolean(u.disabled), active: Boolean(u.active) })),
+    users: users.map((u) => ({ ...u, disabled: Boolean(u.disabled), active: Boolean(u.active), google: Boolean(u.google) })),
+    requests,
     volunteers: volunteers.map((v) => ({ ...v, listed: Boolean(v.listed) })),
     tickets, applications,
     subscribers: subscribers.map((s) => ({ ...s, unsubscribed: Boolean(s.unsubscribed) })),
@@ -122,8 +126,45 @@ export const actions = {
     if (await db.prepare('SELECT 1 FROM users WHERE email = ?').bind(email).first()) return fail(400, { error: `${email} already has an account.` });
     // No password yet (pw_hash stays empty): they choose their own from the invite link.
     const { meta } = await db.prepare('INSERT INTO users (email, name, role) VALUES (?, ?, ?)').bind(email, name, role).run();
+    await db.prepare('DELETE FROM access_requests WHERE email = ?').bind(email).run();
     const { sent, link } = await sendLink(url.origin, { id: meta.last_row_id, email, name }, 'invite');
     return { ok: true, message: sent ? `Invite emailed to ${email}.` : `Account made, but the email didn’t send. Give ${name} this link (works 7 days): ${link}` };
+  },
+
+  // Someone signed in with Google without an account (see src/routes/login/google/callback). Approving makes their account with
+  // their Google id already attached, so they just sign in with Google: no password needed.
+  approveRequest: async ({ request, cookies, url }) => {
+    if (!(await isAdmin1(cookies))) return fail(401, { error: 'Only Admin 1 can approve people.' });
+    const f = await request.formData();
+    const id = idOf(f.get('id')), role = text(f, 'role', 20);
+    if (id === null || !ROLES.includes(role)) return fail(400, { error: 'Pick a role.' });
+    const db = getDb();
+    const r = await db.prepare('SELECT * FROM access_requests WHERE id = ? AND declined = 0').bind(id).first();
+    if (!r) return fail(400, { error: 'That request can’t be found.' });
+    if (await db.prepare('SELECT 1 FROM users WHERE email = ? OR google_sub = ?').bind(r.email, r.google_sub).first()) {
+      await db.prepare('DELETE FROM access_requests WHERE id = ?').bind(id).run();
+      return fail(400, { error: `${r.email} already has an account.` });
+    }
+    await db.batch([
+      db.prepare('INSERT INTO users (email, name, role, google_sub) VALUES (?, ?, ?, ?)').bind(r.email, r.name, role, r.google_sub),
+      db.prepare('DELETE FROM access_requests WHERE id = ?').bind(id)
+    ]);
+    await accountMail({
+      to: r.email, subject: `You’re approved for ${SITE.name}`, heading: 'You’re in',
+      paragraphs: [`Hi ${r.name.split(/\s+/)[0].replace(/[\r\n]/g, ' ')},`, `Your ${SITE.name} admin access was approved. Use “Sign in with Google” on the login page.`],
+      button: { label: 'Log in', url: `${url.origin}/login` }, key: `approved-${r.id}`
+    });
+    return { ok: true, message: `${r.name} can now sign in with Google as ${ROLE_LABEL[role]}.` };
+  },
+
+  // Declined requests are kept (hidden) so the same person clicking again doesn't alert the admins again.
+  // Adding them later with "Add a person" still works and clears it.
+  declineRequest: async ({ request, cookies }) => {
+    if (!(await isAdmin1(cookies))) return fail(401, { error: 'Only Admin 1 can do that.' });
+    const id = idOf((await request.formData()).get('id'));
+    if (id === null) return fail(400, { error: 'Missing id.' });
+    await getDb().prepare('UPDATE access_requests SET declined = 1 WHERE id = ?').bind(id).run();
+    return { ok: true, message: 'Request declined.' };
   },
 
   resendLink: async ({ request, cookies, url }) => {

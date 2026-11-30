@@ -1,22 +1,21 @@
 <script>
   import Seo from '#lib/components/Seo.svelte';
-  import Eyebrow from '#lib/components/Eyebrow.svelte';
-  import Lead from '#lib/components/Lead.svelte';
+  import PageHead from '#lib/components/contact/PageHead.svelte';
   import Container from '#lib/components/Container.svelte';
   import Prose from '#lib/components/prose/Prose.svelte';
   import SummaryBox from '#lib/components/prose/SummaryBox.svelte';
   import { SITE } from '#lib/config.js';
 </script>
 
-<Seo title="Privacy Policy · Programs For You" description="How Programs For You handles your information on the website and in our Mac apps." />
+<Seo title="Privacy Policy · Programs For You" description="How Programs For You handles your information on the website and in our Mac and Windows apps." />
 
-<section class="pt-16 pb-7"><Container><Eyebrow>Legal</Eyebrow><h1>Privacy Policy</h1><Lead class="m-0">Effective November 20, 2026</Lead></Container></section>
+<PageHead eyebrow="Legal" title="Privacy Policy" lead="Effective November 20, 2026" />
 <section class="pt-2 pb-18"><Container>
 <Prose>
-  <SummaryBox><p><b>The short version:</b> you don’t need an email, password, or account to download our apps. You can optionally sign up for update emails. If you contact us or apply to join the team, we use what you send only for that. Your emails and screen stay on your Mac. We don’t sell your information, and we don’t use ads or tracking cookies. Our Services are for people 13 and older.</p></SummaryBox>
+  <SummaryBox><p><b>The short version:</b> you don’t need an email, password, or account to download our apps. You can optionally sign up for update emails. If you contact us or apply to join the team, we use what you send only for that. Your emails and screen stay on your Mac. (On Windows, the assistants use Microsoft Copilot; see “Our Windows app” below.) We don’t sell your information, and we don’t use ads or tracking cookies. Our Services are for people 13 and older.</p></SummaryBox>
 
   <h2>Who we are</h2>
-  <p>Programs For You (programsforyou.com) is an independent developer that makes free Mac apps. If you have questions about this policy, email <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>.</p>
+  <p>Programs For You (programsforyou.com) is an independent developer that makes free apps for Mac and Windows. If you have questions about this policy, email <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>.</p>
 
   <h2>What we collect on the website</h2>
   <ul>
@@ -54,6 +53,10 @@
     <li>If you choose to add your own Claude API key, a picture of your screen and your questions are sent to Anthropic and handled under Anthropic’s privacy policy. This is off unless you turn it on.</li>
     <li>Your to-dos and settings are saved on your Mac only.</li>
   </ul>
+
+  <h2>Our Windows app</h2>
+  <p>Programs For You for Windows has School Schedule, Email Assistant, and Screen Assistant inside. On Windows, Email Assistant and Screen Assistant use Microsoft Copilot instead of Apple Intelligence: when you share a window or your screen with Copilot, what you share is handled by Microsoft under Microsoft’s privacy terms.</p>
+
   <h3>Job applications</h3>
   <p>If you apply to join the team, we collect what you type in the form: your name, email, grade, the department you want, your answers, and whether a parent or guardian knows you’re applying (if you’re under 18). Only the owners of Programs For You can see it, we use it only to look at your application, and we’ll delete it if you ask.</p>
 

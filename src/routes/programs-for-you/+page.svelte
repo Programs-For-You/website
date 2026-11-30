@@ -127,13 +127,13 @@
 </Section>
 
 <Section id="what-it-stores">
-  <SectionHead eyebrow="What it stores" title="Your stuff stays on your Mac" />
+  <SectionHead eyebrow="What it stores" title="Your stuff stays on your Mac" lead="This is how the Mac app works. On Windows, Email Assistant and Screen Assistant use Microsoft Copilot instead of Apple Intelligence." />
   <FeatureGrid items={stores} />
   <p class="mt-8 mb-0 text-muted">The full details are in our <a href="/privacy">Privacy Policy</a>.</p>
 </Section>
 
 <Section narrow soft id="how-to-use">
-  <SectionHead center={false} eyebrow="Instructions" title="How to use it" />
+  <SectionHead eyebrow="Instructions" title="How to use it" />
   <Steps>
     <Step n={1} title="Download and install"><p>Click <b>Download for Mac</b>, open the .zip, and drag <b>Programs For You</b> into your Applications folder. The first time, your Mac asks you to allow it: the <a href="/install">install guide</a> shows how.</p></Step>
     <Step n={2} title="Find the icon at the top"><p>The Programs For You icon shows up in the bar at the top of your screen, next to the clock. Click it to open the menu. Right-click it for more, like <b>Check for Updates</b>.</p></Step>

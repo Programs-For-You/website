@@ -74,7 +74,7 @@
 </Section>
 
 <Section narrow id="how-to-install">
-  <SectionHead center={false} eyebrow="Instructions" title="How to put a game on your TI-84 Evo" />
+  <SectionHead eyebrow="Instructions" title="How to put a game on your TI-84 Evo" />
   {#if soon}
     <Callout tone="info"><Icon name="info" /><p>The games are coming soon. These steps show how it will work when they launch.</p></Callout>
   {/if}

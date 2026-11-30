@@ -1,6 +1,7 @@
 <script>
   import StatusBadge from '#lib/components/StatusBadge.svelte';
   import Showcase from '#lib/components/Showcase.svelte';
+  import Container from '#lib/components/Container.svelte';
   /**
    * The top band shared by the Email Assistant, Screen Assistant and TI-84 Evo Games pages.
    * Props: icon (image url), title, statusId (app/game id for the badge), howHref (adds the "How to use it →" link),
@@ -11,7 +12,7 @@
 </script>
 
 <section class="pt-16 pb-10">
-  <div class="mx-auto grid w-full max-w-[1100px] grid-cols-2 items-center gap-12 px-5 max-[900px]:grid-cols-1 max-[900px]:gap-9 max-[400px]:px-4">
+  <Container class="grid max-w-[calc(1100px+2*var(--gutter))] grid-cols-2 items-center gap-12 max-[900px]:grid-cols-1 max-[900px]:gap-9">
     <div>
       <img class="size-[84px] flex-none rounded-[21px]" src={icon} alt="" width="84" height="84">
       <h1 class="mt-[18px] text-[clamp(2.2rem,4.6vw,3.1rem)]">{title}</h1>
@@ -22,5 +23,5 @@
       <p class="mt-3.5 mb-0 text-[.86rem] text-faint">{req}</p>
     </div>
     <Showcase center>{@render visual?.()}</Showcase>
-  </div>
+  </Container>
 </section>

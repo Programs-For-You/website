@@ -1,6 +1,11 @@
+# Pages the Worker renders (login, admin...) get these from src/hooks.server.js. Keep the two lists in step.
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'
+  Strict-Transport-Security: max-age=31536000
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
 
 /assets/*
   Cache-Control: public, max-age=0, must-revalidate
