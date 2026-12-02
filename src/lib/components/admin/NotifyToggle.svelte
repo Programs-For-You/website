@@ -1,6 +1,6 @@
 <script>
   import { onMount } from 'svelte';
-  import Button from '#lib/components/admin/AdminButton.svelte';
+  import Button from '#lib/components/Button.svelte';
   import { card } from '#lib/admin.js';
   import { cn } from '#lib/cn.js';
 

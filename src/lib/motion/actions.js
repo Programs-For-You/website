@@ -19,9 +19,9 @@ export function lines(node, options = {}) {
       type: 'lines', linesClass: 'line', mask: 'lines', aria: false, autoSplit: true,
       onSplit(self) {
         node.classList.add('is-split');
-        if (played) { gsap.set(self.lines, { yPercent: 0, opacity: 1 }); return; }
-        gsap.set(self.lines, { yPercent: 110, opacity: 0 });
-        const play = () => { played = true; gsap.to(self.lines, { yPercent: 0, opacity: 1, duration: 1.2, ease: 'expo.out', stagger: 0.09, delay: options.delay ?? 0 }); };
+        if (played) { gsap.set(self.lines, { yPercent: 0 }); return; }
+        gsap.set(self.lines, { yPercent: 110 });
+        const play = () => { played = true; gsap.to(self.lines, { yPercent: 0, duration: 0.9, ease: 'power2.out', stagger: 0.07, delay: options.delay ?? 0 }); };
         if (options.onScroll) { st?.kill(); st = ScrollTrigger.create({ trigger: node, start: 'top 88%', once: true, onEnter: play }); }
         else play();
       }
@@ -33,34 +33,6 @@ export function lines(node, options = {}) {
       destroyed = true;
       st?.kill();
       split?.revert();
-    }
-  };
-}
-
-/**
- * Apple-style product entrance, tied to scroll: the element starts tilted back, smaller and dimmer, and settles flat
- * and full size as it scrolls up into view. Use on a wrapper around a product shot: <div use:zoomIn>.
- * Phones get a smaller tilt. Without motion it simply sits still.
- */
-export function zoomIn(node, options = {}) {
-  let ctx, destroyed = false;
-  loadGsap().then(({ gsap }) => {
-    if (destroyed || reducedMotion()) return;
-    const small = matchMedia('(max-width: 1024px)').matches;
-    ctx = gsap.context(() => {
-      gsap.set(node.parentElement, { perspective: 1400 });
-      gsap.fromTo(node,
-        { rotateX: small ? 10 : (options.tilt ?? 22), scale: small ? 0.92 : 0.84, y: small ? 20 : 60, opacity: 0.35, transformOrigin: '50% 100%' },
-        {
-          rotateX: 0, scale: 1, y: 0, opacity: 1, ease: 'none',
-          scrollTrigger: { trigger: node, start: 'top 95%', end: small ? 'top 45%' : 'top 30%', scrub: 0.6 }
-        });
-    });
-  });
-  return {
-    destroy() {
-      destroyed = true;
-      ctx?.revert();
     }
   };
 }

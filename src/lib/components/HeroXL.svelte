@@ -6,25 +6,34 @@
   import { loadGsap, reducedMotion } from '#lib/motion/gsap.js';
 
   /**
-   * The home-page hero, Apple-style: a black band with a small label, a huge centered headline that rises line by line,
-   * the intro, the buttons, and then the product picture (the `media` snippet) below.
-   * A soft glow of the brand's flowing colour sits behind the headline. As you scroll away, the words drift up and fade.
-   * Snippets: `actions` = the buttons, `note` = the small label above the headline, `media` = the picture.
+   * The home-page hero: one screen tall, a rounded frame of flowing colour, a huge headline that rises line by line,
+   * and a row with the intro on the left and the buttons on the right.
+   * As you scroll, the frame grows to the screen edges and its colours drift (scrubbed with ScrollTrigger).
+   * Snippets: `actions` = the buttons, `note` = small mono line under the intro.
    */
-  let { title, text = '', actions, note, media, class: cls = '' } = $props();
-  let section = $state(), content = $state(), buttons = $state(), glow = $state();
+  let { title, text = '', actions, note, class: cls = '' } = $props();
+  let section = $state(), frame = $state(), canvas = $state(), buttons = $state();
 
   onMount(() => {
     if (reducedMotion()) return;
     let ctx, cancelled = false;
-    loadGsap().then(({ gsap }) => {
+    loadGsap().then(({ gsap, ScrollTrigger }) => {
       if (cancelled) return;
+      const small = matchMedia('(max-width: 1024px)').matches;
+      const inset = small ? 8 : 12;
       ctx = gsap.context(() => {
-        gsap.fromTo(glow, { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 2.2, ease: 'expo.out' });
-        gsap.fromTo(buttons, { opacity: 0, y: 16, filter: 'blur(6px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 1.1, delay: 0.55, ease: 'expo.out', clearProps: 'filter' });
-        gsap.to(content, {
-          opacity: 0, y: -80, scale: 0.96, ease: 'none',
-          scrollTrigger: { trigger: section, start: 'top top', end: '45% top', scrub: true }
+        gsap.fromTo(frame, { clipPath: 'inset(50% 50% 50% 50% round 120px)' }, { clipPath: 'inset(0% 0% 0% 0% round 0px)', duration: 1.6, delay: 0.1, ease: 'expo.inOut', clearProps: 'clipPath' });
+        gsap.fromTo(buttons, { opacity: 0, y: 20, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.7, delay: 0.7, ease: 'back.out(1.7)' });
+        ScrollTrigger.create({
+          trigger: section, start: 'top top', end: 'bottom top', scrub: 1,
+          onUpdate: (self) => {
+            const p = self.progress;
+            const o = inset * (1 - p);
+            frame.style.inset = `${o}px`;
+            frame.style.borderRadius = `${20 * (1 - p)}px`;
+            canvas.style.opacity = String(0.9 - 0.3 * p);
+            canvas.style.transform = `scale(${1 + 0.2 * p})`;
+          }
         });
       }, section);
     });
@@ -32,17 +41,21 @@
   });
 </script>
 
-<section bind:this={section} class="theme-dark relative isolate overflow-clip pt-[clamp(120px,14vw,190px)] {cls}">
-  <div bind:this={glow} class="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[900px] opacity-0 [mask-image:radial-gradient(60%_55%_at_50%_30%,#000_10%,transparent_75%)]" aria-hidden="true">
-    <div class="absolute inset-0 opacity-70"><ShaderBackdrop tone="night" scale={0.4} /></div>
+<section bind:this={section} class="relative isolate text-white {cls}">
+  <div class="absolute inset-x-0 top-0 -z-10 h-full">
+    <div bind:this={frame} class="absolute inset-2 overflow-hidden rounded-card-lg bg-black desktop:inset-3">
+      <div bind:this={canvas} class="absolute inset-0 opacity-90 will-change-transform"><ShaderBackdrop /></div>
+      <div class="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgb(0_0_0/.18)_0%,transparent_30%,transparent_65%,rgb(0_0_0/.28)_100%)]"></div>
+    </div>
   </div>
-  <div bind:this={content} class="origin-[50%_0%]">
-    <Container class="flex flex-col items-center text-center">
-      {#if note}<p class="mb-4 text-[clamp(1.0625rem,1rem+.4vw,1.5rem)] font-semibold tracking-[-.015em] text-accent">{@render note()}</p>{/if}
-      <h1 class="mb-0 max-w-[14ch] text-display" data-lines use:lines>{title}</h1>
-      {#if text}<p class="mx-auto mt-6 mb-0 max-w-[640px] text-lead text-muted" data-lines use:lines={{ delay: 0.25 }}>{text}</p>{/if}
-      <div bind:this={buttons} class="mt-9 flex flex-wrap items-center justify-center gap-x-8 gap-y-4">{@render actions?.()}</div>
-    </Container>
-  </div>
-  {#if media}<div class="pt-[clamp(56px,7vw,96px)] pb-[clamp(72px,9vw,140px)]">{@render media()}</div>{/if}
+  <Container class="flex min-h-[640px] h-[100lvh] flex-col justify-between gap-[60px] pt-[max(112px,min(calc(112px+(148-112)*((100vw-440px)/(1440-440))),148px))] pb-[max(32px,min(calc(32px+.012*(100vw-440px)),44px))]">
+    <h1 class="mb-0 max-w-[1070px] text-display" data-lines use:lines>{title}</h1>
+    <div class="flex flex-col items-start justify-between gap-6 desktop:flex-row desktop:items-end">
+      <div class="max-w-[640px]">
+        {#if text}<p class="mb-0 text-lead" data-lines use:lines={{ delay: 0.2 }}>{text}</p>{/if}
+        {#if note}<p class="mt-5 mb-0 font-mono text-mono uppercase text-white/70">{@render note()}</p>{/if}
+      </div>
+      <div bind:this={buttons} class="flex flex-wrap items-center gap-3 max-[1024px]:w-full">{@render actions?.()}</div>
+    </div>
+  </Container>
 </section>

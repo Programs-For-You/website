@@ -1,34 +1,66 @@
 <script>
+  import { onMount } from 'svelte';
   import Container from './Container.svelte';
-  // Apple-style footer: light grey, small type, a directory of columns, then the legal line.
-  const COLS = [
-    { title: 'Apps', links: [['/programs-for-you', 'Programs For You'], ['/school-schedule', 'School Schedule'], ['/email-assistant', 'Email Assistant'], ['/screen-assistant', 'Screen Assistant'], ['/ti-84-evo-games', 'TI-84 Evo Games']] },
-    { title: 'Help', links: [['/install', 'How to install'], ['/#faq', 'FAQ'], ['/contact', 'Contact us']] },
-    { title: 'About us', links: [['/team', 'Team'], ['/volunteers', 'Volunteers'], ['/apply', 'Join us'], ['/brand', 'Brand kit']] }
-  ];
+  import Button from './Button.svelte';
+  import ShaderBackdrop from './ShaderBackdrop.svelte';
+  import { loadGsap, reducedMotion } from '#lib/motion/gsap.js';
+  import { getLenis } from '#lib/motion/smooth.js';
+
+  let footer = $state(), bg = $state();
+  const label = 'font-mono text-[max(.8125rem,min(calc(.8125rem+.001*(100vw-27.5rem)),.875rem))] leading-none uppercase';
+  const link = 'link-draw w-fit pb-[.2em] text-[1.75rem] leading-none tracking-[-.02em] text-white desktop:text-[1.125rem]';
+  const col = 'flex flex-col gap-5 desktop:border-l desktop:border-white/20 desktop:pl-5';
+
+  function top() {
+    const l = getLenis();
+    if (l) l.scrollTo(0, { duration: 1.2 }); else scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // The colour field behind the footer drifts up into place as the footer is revealed.
+  onMount(() => {
+    if (reducedMotion()) return;
+    let tween, cancelled = false;
+    loadGsap().then(({ gsap }) => {
+      if (cancelled) return;
+      gsap.set(bg, { y: -120, opacity: 0.6 });
+      tween = gsap.to(bg, { y: 0, opacity: 1, ease: 'none', scrollTrigger: { trigger: footer, start: 'top bottom', end: 'bottom bottom', scrub: true } });
+    });
+    return () => { cancelled = true; tween?.scrollTrigger?.kill(); tween?.kill(); };
+  });
 </script>
 
-<footer class="theme-gray print:hidden text-[.75rem] leading-[1.33] text-muted">
-  <Container class="max-w-[calc(1024px+2*var(--gutter))] pt-10 pb-6">
-    <p class="mb-0 border-b border-border pb-4">Programs For You is an independent developer and isn’t affiliated with Apple. All of our apps are free.</p>
-    <nav class="grid grid-cols-2 gap-x-6 gap-y-8 py-8 desktop:grid-cols-3" aria-label="Footer">
-      {#each COLS as c}
-        <div>
-          <h3 class="mb-2.5 text-[.75rem] font-semibold tracking-normal text-ink">{c.title}</h3>
-          <ul class="grid gap-2">
-            {#each c.links as [href, label]}<li><a {href} class="text-muted no-underline transition-colors hover:text-ink hover:underline">{label}</a></li>{/each}
-          </ul>
-        </div>
-      {/each}
-    </nav>
-    <div class="flex flex-col gap-2 border-t border-border pt-4 desktop:flex-row desktop:items-center desktop:justify-between">
-      <p class="mb-0">© 2026 Programs For You. All rights reserved.</p>
-      <div class="flex flex-wrap items-center">
-        {#each [['/terms', 'Terms of Service'], ['/privacy', 'Privacy Policy'], ['/licenses', 'Licenses']] as [href, label], i}
-          {#if i}<span class="mx-2 h-3 w-px bg-border-strong" aria-hidden="true"></span>{/if}
-          <a {href} class="text-ink/80 no-underline hover:underline">{label}</a>
-        {/each}
+<footer bind:this={footer} class="print:hidden relative z-0 overflow-clip bg-black pt-10 pb-6 text-white">
+  <div bind:this={bg} class="pointer-events-none absolute inset-0 opacity-60"><ShaderBackdrop tone="night" scale={0.4} /></div>
+  <Container class="relative z-1 flex flex-col pt-10 desktop:min-h-[calc(100vh-120px)] desktop:pt-[60px]">
+    <div class="flex flex-1 flex-col gap-[50px] pb-[70px] min-[1281px]:grid min-[1281px]:grid-cols-[minmax(0,1fr)_minmax(0,634px)] min-[1281px]:items-start min-[1281px]:pb-[100px]">
+      <div>
+        <h2 class="mb-0 max-w-[16ch] text-[max(1.75rem,min(calc(1.75rem+.014*(100vw-27.5rem)),2.625rem))] leading-[1.2] tracking-[-.02em] text-white">Ready to make your day easier?</h2>
+        <p class="mt-5 mb-0 max-w-[34ch] text-[max(.875rem,min(calc(.875rem+.005*(100vw-27.5rem)),1.1875rem))] leading-[1.3] text-white/80">Download Programs For You, free.</p>
+        <div class="mt-10"><Button href="/programs-for-you" variant="notch">Get the app</Button></div>
       </div>
+      <nav class="relative flex flex-col gap-[50px] border-l border-white/20 pl-5 desktop:grid desktop:grid-cols-2 desktop:gap-10 desktop:border-l-0 desktop:pl-0 min-[1281px]:pr-[88px]" aria-label="Footer">
+        <div class="{col} pr-14 desktop:pr-0">
+          <p class="{label} mb-0">App</p>
+          <div class="flex flex-col gap-2"><a class={link} href="/programs-for-you">Programs For You</a></div>
+        </div>
+        <div class={col}>
+          <p class="{label} mb-0">Help</p>
+          <div class="flex flex-col gap-2"><a class={link} href="/install">How to install</a><a class={link} href="/#faq">FAQ</a><a class={link} href="/contact">Contact us</a><a class={link} href="/team">Team</a><a class={link} href="/volunteers">Volunteers</a><a class={link} href="/apply">Join us</a></div>
+        </div>
+        <button type="button" onclick={top} aria-label="Back to top" class="group absolute top-0 right-0 size-12 cursor-pointer overflow-hidden rounded-2xl border border-white/20 bg-transparent">
+          <svg class="absolute inset-0 m-auto size-3 transition-transform duration-[400ms] ease-in-out-quart group-hover-fine:-translate-y-8" viewBox="0 0 12 12" fill="#fff" aria-hidden="true"><path d="M5.25 2.869V12h1.5V2.869l4.2 4.2L12 6 6 0 0 6l1.05 1.069 4.2-4.2Z"/></svg>
+          <span class="absolute inset-0 grid translate-y-[110%] place-items-center rounded-[inherit] bg-white text-on-ink transition-transform duration-[400ms] ease-in-out-quart group-hover-fine:translate-y-0"><svg class="size-3" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M5.25 2.869V12h1.5V2.869l4.2 4.2L12 6 6 0 0 6l1.05 1.069 4.2-4.2Z"/></svg></span>
+        </button>
+      </nav>
+    </div>
+
+    <p class="mb-8 select-none text-[clamp(2.6rem,10.2vw,10rem)] leading-[.95] tracking-[-.04em] text-white/90" aria-hidden="true">Programs For You</p>
+
+    <div class="flex flex-col gap-5 font-mono text-[max(.75rem,min(calc(.75rem+.001*(100vw-27.5rem)),.8125rem))] leading-[1.4] uppercase min-[1281px]:grid min-[1281px]:grid-cols-[minmax(0,1fr)_minmax(0,634px)]">
+      <div class="max-w-[90ch] text-white/70 text-pretty">
+        <p class="mb-0">© 2026 Programs For You. All rights reserved.</p>
+      </div>
+      <div class="flex flex-wrap gap-x-10 gap-y-3 desktop:justify-end min-[1281px]:pr-[88px]"><a class="link-draw" href="/terms">Terms of Service</a><a class="link-draw" href="/privacy">Privacy Policy</a><a class="link-draw" href="/licenses">Licenses</a><a class="link-draw" href="/brand">Brand kit</a></div>
     </div>
   </Container>
 </footer>

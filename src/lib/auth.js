@@ -71,12 +71,12 @@ export async function endSession(cookies) {
   cookies.delete(COOKIE, { path: '/' });
 }
 
-/** The logged-in person { id, email, name, role, avatar_url }, or null. A disabled account is never logged in. */
+/** The logged-in person { id, email, name, role }, or null. A disabled account is never logged in. */
 export async function getUser(cookies) {
   const token = cookies.get(COOKIE);
   if (!token) return null;
   return getDb().prepare(
-    'SELECT u.id, u.email, u.name, u.role, u.avatar_url FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires_at > ? AND u.disabled = 0'
+    'SELECT u.id, u.email, u.name, u.role FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires_at > ? AND u.disabled = 0'
   ).bind(await sha256(token), now()).first();
 }
 
@@ -215,7 +215,7 @@ export async function googleStart(cookies, url) {
   return `https://accounts.google.com/o/oauth2/v2/auth?${q}`;
 }
 
-/** Finishes the Google round trip. Returns { sub, email, name, picture, next } for a verified Google email, or null. */
+/** Finishes the Google round trip. Returns { sub, email, name, next } for a verified Google email, or null. */
 export async function googleFinish(cookies, url) {
   let saved = null;
   try { saved = JSON.parse(cookies.get(OAUTH_COOKIE) ?? 'null'); } catch {}
@@ -239,9 +239,7 @@ export async function googleFinish(cookies, url) {
   if (!issOk || c.aud !== env.GOOGLE_CLIENT_ID || !(c.exp > now()) || c.email_verified !== true || !c.sub) return null;
   const email = cleanEmail(c.email);
   if (!emailOk(email)) return null;
-  // Only keep a picture served by Google over https (it's shown in the admin sidebar).
-  const picture = /^https:\/\/[a-z0-9.-]+\.googleusercontent\.com\//.test(String(c.picture ?? '')) ? String(c.picture).slice(0, 500) : null;
-  return { sub: String(c.sub), email, name: String(c.name || email.split('@')[0]).trim().slice(0, 100), picture, next: saved.next };
+  return { sub: String(c.sub), email, name: String(c.name || email.split('@')[0]).trim().slice(0, 100), next: saved.next };
 }
 
 /**
@@ -250,7 +248,7 @@ export async function googleFinish(cookies, url) {
  *  { denied }   the account exists but is turned off
  *  { requested, isNew }  no account: an access request is saved (or was already there) for an Admin 1 to approve.
  */
-export async function googleAccount({ sub, email, name, picture }) {
+export async function googleAccount({ sub, email, name }) {
   const db = getDb();
   let user = await db.prepare('SELECT * FROM users WHERE google_sub = ?').bind(sub).first();
   if (!user) {
@@ -259,11 +257,7 @@ export async function googleAccount({ sub, email, name, picture }) {
     if (user?.google_sub && user.google_sub !== sub) return { denied: true };
     if (user) await db.prepare('UPDATE users SET google_sub = ? WHERE id = ?').bind(sub, user.id).run();
   }
-  if (user && !user.disabled && isAdminRole(user.role)) {
-    await db.prepare('UPDATE users SET avatar_url = ? WHERE id = ?').bind(picture, user.id).run();
-    return { user };
-  }
-  if (user) return { denied: true };
+  if (user) return user.disabled || !isAdminRole(user.role) ? { denied: true } : { user };
 
   const { meta } = await db.prepare(
     'INSERT INTO access_requests (email, name, google_sub) VALUES (?, ?, ?) ON CONFLICT(email) DO NOTHING'

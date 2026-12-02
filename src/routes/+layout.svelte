@@ -16,10 +16,8 @@
   let { children } = $props();
   const here = $derived(page.url.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/');
   const hasHero = $derived(DARK_HERO.includes(here));
-  // The admin dashboard is its own app: no site header or footer (it has its own sidebar), and its original theme.
-  const bare = $derived(here === '/admin' || here.startsWith('/admin/'));
 
-  // Page-to-page view transition (styles in app.css), where the browser supports it.
+  // Cross-fade between pages (0.8s), like a full-page view transition, where the browser supports it.
   onNavigate((navigation) => {
     if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     return new Promise((resolve) => {
@@ -54,13 +52,9 @@
 
 <div>
   <a class="absolute -left-[9999px] focus:top-3 focus:left-4 focus:z-[200] focus:rounded-lg focus:bg-surface focus:px-3 focus:py-2" href="#main">Skip to content</a>
-  {#if bare}
-    <main id="main" class="theme-admin min-h-dvh">{@render children()}</main>
-  {:else}
-    <Header />
-    <main id="main" class="page-sheet {hasHero ? '' : 'pt-12'}">
-      {@render children()}
-    </main>
-    <Footer />
-  {/if}
+  <Header />
+  <main id="main" class="page-sheet {hasHero ? '' : 'pt-[104px] desktop:pt-[132px]'}">
+    {@render children()}
+  </main>
+  <Footer />
 </div>

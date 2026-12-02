@@ -1,5 +1,5 @@
 <script>
-  import Button from '#lib/components/admin/AdminButton.svelte';
+  import Button from '#lib/components/Button.svelte';
   import { cn } from '#lib/cn.js';
 
   /** One editable row of the Team table. Field names end in _<row> so the server can tell rows apart. */

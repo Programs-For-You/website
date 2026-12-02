@@ -2,7 +2,6 @@ import { fail, redirect } from '@sveltejs/kit';
 import { env } from 'cloudflare:workers';
 import { EMAIL_OK, sendNewsletter, getDb, accountMail } from '#lib/server.js';
 import { SITE } from '#lib/config.js';
-import { RANGES, siteCounts, traffic } from '#lib/analytics.js';
 import { ROLE_LABEL } from '#lib/admin.js';
 import { getUser, isAdmin, isAdmin1, isAdminRole, endSession, sendLink, cleanEmail, ROLES } from '#lib/auth.js';
 
@@ -17,15 +16,13 @@ const idOf = (v) => (/^\d{1,12}$/.test(String(v ?? '')) ? Number(v) : null);
 const all = async (sql) => (await getDb().prepare(sql).all()).results;
 
 // Admin level 1 sees everything. Level 2 only gets Messages and Applications (people and users stay empty).
-export async function load({ cookies, url }) {
+export async function load({ cookies }) {
   const user = await getUser(cookies);
   if (!user) redirect(303, '/login?next=/admin');
   if (!isAdminRole(user.role)) redirect(303, '/account');
   const full = user.role === 'admin1';
   const none = Promise.resolve([]);
-  // Overview range: ?range=7|30|90 (days).
-  const range = RANGES.includes(Number(url.searchParams.get('range'))) ? Number(url.searchParams.get('range')) : 30;
-  const [tickets, applications, people, users, volunteers, downloads, subscribers, requests, counts, site] = await Promise.all([
+  const [tickets, applications, people, users, volunteers, downloads, subscribers, requests] = await Promise.all([
     all('SELECT id, name, email, app, summary, created_at FROM tickets ORDER BY created_at DESC, rowid DESC LIMIT 200'),
     all('SELECT id, name, email, grade, role, department, why, skills, created_at, read_at FROM applications ORDER BY created_at DESC, id DESC LIMIT 200'),
     full ? all('SELECT id, sort, name, title, note, founder, soon FROM people ORDER BY sort, id') : none,
@@ -33,12 +30,10 @@ export async function load({ cookies, url }) {
     full ? all('SELECT id, name, email, grade, department, note, listed FROM volunteers ORDER BY department, name') : none,
     all('SELECT file, count, last_at FROM downloads ORDER BY count DESC'),
     full ? all('SELECT id, email, unsubscribed, created_at FROM subscribers ORDER BY created_at DESC, id DESC LIMIT 2000') : none,
-    full ? all('SELECT id, email, name, created_at FROM access_requests WHERE declined = 0 ORDER BY created_at, id') : none,
-    siteCounts(range),
-    traffic(range)
+    full ? all('SELECT id, email, name, created_at FROM access_requests WHERE declined = 0 ORDER BY created_at, id') : none
   ]);
   return {
-    authed: true, level: full ? 1 : 2, me: user.id, meEmail: user.email, meName: user.name, meAvatar: user.avatar_url ?? null,
+    authed: true, level: full ? 1 : 2, me: user.id,
     people: people.map((p) => ({ ...p, founder: Boolean(p.founder), soon: Boolean(p.soon) })),
     users: users.map((u) => ({ ...u, disabled: Boolean(u.disabled), active: Boolean(u.active), google: Boolean(u.google) })),
     requests,
@@ -46,8 +41,7 @@ export async function load({ cookies, url }) {
     tickets, applications,
     subscribers: subscribers.map((s) => ({ ...s, unsubscribed: Boolean(s.unsubscribed) })),
     downloads,
-    vapidKey: env.VAPID_PUBLIC_KEY ?? '',
-    overview: { range, ranges: RANGES, counts, traffic: site }
+    vapidKey: env.VAPID_PUBLIC_KEY ?? ''
   };
 }
 

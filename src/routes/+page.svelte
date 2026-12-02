@@ -17,7 +17,6 @@
   import HeroXL from '#lib/components/HeroXL.svelte';
   import LaunchCountdown from '#lib/components/LaunchCountdown.svelte';
   import { SITE } from '#lib/config.js';
-  import { zoomIn, lines } from '#lib/motion/actions.js';
 
   const grid3 = 'grid grid-cols-3 gap-[18px] max-[900px]:grid-cols-2 max-[600px]:grid-cols-1';
 
@@ -59,36 +58,37 @@
   description="Free apps for students on Mac and Windows: a school schedule with a live class countdown, an email assistant that writes replies, and a helper that sees your screen." jsonLd={[faqPage(HOME_FAQ), softwareApp('email-assistant'), softwareApp('screen-assistant')]} />
 
 <HeroXL title="Simple apps that make your day easier." text="Your school schedule, your email, and a helper that can see your screen, all one click away. Free, simple, and private.">
-  {#snippet note()}Free for Mac and Windows{/snippet}
+  {#snippet note()}Free{/snippet}
   {#snippet actions()}
-    <Button href="/programs-for-you">Download free</Button>
-    <Button variant="link" href="#how">How it works</Button>
-  {/snippet}
-  {#snippet media()}
-    <Container>
-      <div use:zoomIn
-        class="relative mx-auto aspect-[980/700] w-full max-w-[980px] overflow-hidden rounded-[22px] border border-border bg-(--desk) text-left shadow-lift max-[640px]:aspect-auto max-[640px]:rounded-2xl"
-        style:--s={scale}
-        bind:clientWidth={macWidth}
-        aria-hidden="true">
-        <div class="absolute top-0 left-0 h-[700px] w-[980px] origin-top-left [transform:scale(var(--s))] max-[640px]:static max-[640px]:flex max-[640px]:h-auto max-[640px]:w-auto max-[640px]:flex-col max-[640px]:items-center max-[640px]:gap-3.5 max-[640px]:pb-[18px] max-[640px]:[transform:none]">
-          <MenuBar class="absolute inset-x-0 top-0 max-[640px]:static max-[640px]:self-stretch" />
-          <img class="absolute top-[58px] left-[18px] h-auto w-[470px] max-[640px]:hidden" src="/assets/img/screen-assistant-panel.webp" width="680" height="636" decoding="async" alt="">
-          <SchedPanel class="absolute top-9 right-[92px] max-[640px]:static max-[640px]:w-[calc(100%-28px)]! max-[640px]:max-w-[380px]" />
-          <AskCard size="md" fakeOther class="absolute right-[22px] bottom-[22px] max-[640px]:static max-[640px]:w-[calc(100%-28px)]! max-[640px]:max-w-[380px]" options={[
-            { title: 'Thanks, see you Friday!', note: 'Short and friendly' },
-            { title: 'Could you share a study guide?', note: 'Asks a question back' }
-          ]} />
-        </div>
-      </div>
-    </Container>
+    <Button variant="notch" href="/programs-for-you">Download</Button>
+    <Button variant="outline" href="#how" class="border-white/40 text-white hover-fine:bg-white/10">How it works</Button>
   {/snippet}
 </HeroXL>
 
-<LaunchCountdown />
+<div class="pt-[max(40px,min(calc(40px+.05*(100vw-440px)),80px))]"><LaunchCountdown /></div>
 
-<Section soft id="apps">
-  <SectionHead center eyebrow="The apps" title="Three apps. One click each." lead="Each app gets its own button at the top of your screen. Click it, and it’s right there." />
+<Section tight>
+  <div data-reveal>
+    <div
+      class="relative mx-auto aspect-[980/700] w-full max-w-[980px] overflow-hidden rounded-[18px] border border-border bg-(--desk) text-left shadow-lift max-[640px]:aspect-auto max-[640px]:rounded-2xl"
+      style:--s={scale}
+      bind:clientWidth={macWidth}
+      aria-hidden="true">
+      <div class="absolute top-0 left-0 h-[700px] w-[980px] origin-top-left [transform:scale(var(--s))] max-[640px]:static max-[640px]:flex max-[640px]:h-auto max-[640px]:w-auto max-[640px]:flex-col max-[640px]:items-center max-[640px]:gap-3.5 max-[640px]:pb-[18px] max-[640px]:[transform:none]">
+        <MenuBar class="absolute inset-x-0 top-0 max-[640px]:static max-[640px]:self-stretch" />
+        <img class="absolute top-[58px] left-[18px] h-auto w-[470px] max-[640px]:hidden" src="/assets/img/screen-assistant-panel.webp" width="680" height="636" decoding="async" alt="">
+        <SchedPanel class="absolute top-9 right-[92px] max-[640px]:static max-[640px]:w-[calc(100%-28px)]! max-[640px]:max-w-[380px]" />
+        <AskCard size="md" fakeOther class="absolute right-[22px] bottom-[22px] max-[640px]:static max-[640px]:w-[calc(100%-28px)]! max-[640px]:max-w-[380px]" options={[
+          { title: 'Thanks, see you Friday!', note: 'Short and friendly' },
+          { title: 'Could you share a study guide?', note: 'Asks a question back' }
+        ]} />
+      </div>
+    </div>
+  </div>
+</Section>
+
+<Section id="apps">
+  <SectionHead eyebrow="The apps" title="Three apps. One click each." lead="Each app gets its own button at the top of your screen. Click it, and it’s right there." />
   <div class={grid3}>
     {#each apps as a}
       <Card tag="article" class="flex flex-col gap-4">
@@ -100,22 +100,22 @@
         <ul class="checklist">
           {#each a.points as p}<li>{p}</li>{/each}
         </ul>
-        <div class="mt-auto flex flex-wrap items-center gap-3 pt-2"><Button variant="link" href={a.page}>Learn more</Button></div>
+        <div class="mt-auto flex flex-wrap items-center gap-3 pt-1"><Button variant="ghost" size="sm" href={a.page}>Learn more</Button></div>
       </Card>
     {/each}
   </div>
-  <Card tag="a" href="/ti-84-evo-games" class="mt-[18px] flex items-center gap-[18px] max-[600px]:flex-wrap">
+  <Card tag="a" href="/ti-84-evo-games" class="mt-[22px] flex items-center gap-[18px] text-inherit hover:border-accent hover:no-underline max-[600px]:flex-wrap">
     <img src="/assets/img/ti-games.svg" width="56" height="56" alt="">
     <div>
       <h3 class="mb-1 flex flex-wrap items-center gap-2.5">TI-84 Evo Games <StatusBadge id="gridpop" /></h3>
       <p class="m-0 text-muted">Grid Pop, Block Bop, and Blackjack: free games we made for your graphing calculator.</p>
     </div>
-    <span class="ml-auto whitespace-nowrap text-accent max-[600px]:ml-0">See the games ›</span>
+    <span class="ml-auto font-semibold whitespace-nowrap text-accent max-[600px]:ml-0">See the games →</span>
   </Card>
 </Section>
 
-<Section dark id="how">
-  <SectionHead center eyebrow="How it works" title="Up and running in three steps." />
+<Section soft id="how">
+  <SectionHead eyebrow="How it works" title="Up and running in three steps" />
   <div class={grid3}>
     {#each how as f}
       <Feature title={f.title}>
@@ -127,7 +127,6 @@
 </Section>
 
 <Section>
-  <SectionHead center eyebrow="Why it’s different" title="Private. Simple. Free." />
   <div class={grid3}>
     {#each why as f}
       <Feature title={f.title}>
@@ -139,7 +138,7 @@
 </Section>
 
 <Section soft narrow id="faq">
-  <SectionHead center eyebrow="FAQ" title="Questions people ask." />
+  <SectionHead eyebrow="FAQ" title="Questions people ask" />
   <div class="grid gap-2.5">
     <FaqItem q="Is there a Windows version?"><p>Yes. <a href="/programs-for-you#windows">Programs For You for Windows</a> works on Windows 10 and 11. It has School Schedule, and its Email Assistant and Screen Assistant use Microsoft Copilot, which is free on Windows 11.</p></FaqItem>
     <FaqItem q="I need help. Who do I contact?"><p>Email <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>. The <a href="/install">install guide</a> also answers the most common questions.</p></FaqItem>
@@ -154,11 +153,10 @@
   </div>
 </Section>
 
-<Section dark center>
-  <h2 class="mx-auto max-w-[16ch] text-heading" data-lines use:lines={{ onScroll: true }}>Ready to make your day easier?</h2>
-  <Lead center class="mb-0" data-reveal>Grab the apps. No email or password needed.</Lead>
-  <div class="mt-9 flex flex-wrap items-center justify-center gap-x-8 gap-y-4" data-reveal>
-    <Button size="lg" href="/programs-for-you">Download free</Button>
-    <Button variant="link" href="/install">See how to install</Button>
+<Section center>
+  <h2>Ready to make your day easier?</h2>
+  <Lead center class="mb-0">Grab the apps. No email or password needed.</Lead>
+  <div class="mt-[26px] flex flex-wrap items-center justify-center gap-3">
+    <Button variant="primary" href="/programs-for-you"><svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></svg> Download</Button>
   </div>
 </Section>

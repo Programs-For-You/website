@@ -1,6 +1,6 @@
 <script>
   import { enhance } from '$app/forms';
-  import Button from '#lib/components/admin/AdminButton.svelte';
+  import Button from '#lib/components/Button.svelte';
 
   /** A small form that deletes one row after a confirm. action: '?/removeX', id: the row id, label: what to name in the prompt. */
   let { action, id, label } = $props();
