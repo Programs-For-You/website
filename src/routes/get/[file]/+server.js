@@ -1,5 +1,6 @@
 import { redirect, error } from '@sveltejs/kit';
 import { getDb } from '#lib/server.js';
+import { easternDay } from '#lib/analytics.js';
 import { APPS, MAC_APP } from '#lib/config.js';
 
 export const prerender = false;
@@ -13,7 +14,11 @@ export async function GET({ params, request }) {
   // Browsers ask for the file in pieces or preview it; only count a normal fresh request.
   if (!request.headers.get('range')) {
     try {
-      await getDb().prepare("INSERT INTO downloads (file, count, last_at) VALUES (?, 1, datetime('now')) ON CONFLICT(file) DO UPDATE SET count = count + 1, last_at = datetime('now')").bind(params.file).run();
+      const db = getDb();
+      await db.batch([
+        db.prepare("INSERT INTO downloads (file, count, last_at) VALUES (?, 1, datetime('now')) ON CONFLICT(file) DO UPDATE SET count = count + 1, last_at = datetime('now')").bind(params.file),
+        db.prepare('INSERT INTO download_days (file, day, count) VALUES (?, ?, 1) ON CONFLICT(file, day) DO UPDATE SET count = count + 1').bind(params.file, easternDay())
+      ]);
     } catch (e) {
       console.error('download count failed', e?.message ?? e);
     }

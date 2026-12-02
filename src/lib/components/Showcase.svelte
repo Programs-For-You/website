@@ -6,7 +6,7 @@
 
 <div
   class={cn(
-    'relative min-h-[440px] overflow-hidden rounded-card-lg border border-border bg-(--desk)',
+    'relative min-h-[440px] overflow-hidden rounded-card-lg border border-border bg-(--desk) shadow-lift',
     center && 'flex flex-col items-center justify-center gap-3.5 px-5 py-10 max-[480px]:px-3.5 max-[480px]:py-6',
     cls
   )}

@@ -2,7 +2,7 @@
   import { cn } from '#lib/cn.js';
   import { card, when } from '#lib/admin.js';
   import { enhance } from '$app/forms';
-  import Button from '#lib/components/Button.svelte';
+  import Button from '#lib/components/admin/AdminButton.svelte';
 
   let { application: a, canAdd = false } = $props();
 </script>

@@ -43,4 +43,7 @@
   //                                   redirect URI https://<site>/login/google/callback). Without them the button is hidden.
   //   NOTIFY_TO (optional)            extra comma-separated addresses that get contact/application alerts
   //   VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT   phone notifications (node scripts/vapid.mjs)
+  //   CF_ZONE_ID, CF_API_TOKEN (optional)   site traffic on the admin Overview (Cloudflare GraphQL Analytics API).
+  //                                   Zone ID: the zone's Overview page in the Cloudflare dashboard. Token: My Profile → API Tokens,
+  //                                   custom token with Zone → Analytics → Read for programsforyou.com.
 }

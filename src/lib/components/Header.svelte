@@ -1,12 +1,23 @@
 <script>
   import { page } from '$app/state';
-  import Button from './Button.svelte';
+  import { fly, fade } from 'svelte/transition';
+  import { cubicOut, cubicIn } from 'svelte/easing';
+  import { getLenis } from '#lib/motion/smooth.js';
 
-  // Grouped nav: dropdowns inside the frosted pill on desktop, a full-screen dark menu on phones.
+  // Apple-style global nav: a thin frosted bar across the top. On desktop each group opens a full-width flyout
+  // (on hover or click) and the page behind blurs; on phones the menu fills the screen and its links drop in one by one.
   const GROUPS = [
     { label: 'Apps', links: [
       ['/programs-for-you', 'Programs For You App', 'One download for Mac or Windows'],
+      ['/school-schedule', 'School Schedule', 'Your classes, live'],
+      ['/email-assistant', 'Email Assistant', 'Daily summary and one-click replies'],
+      ['/screen-assistant', 'Screen Assistant', 'Help with what’s on your screen'],
       ['/ti-84-evo-games', 'TI-84 Evo Games', 'Games for your calculator']
+    ] },
+    { label: 'Help', links: [
+      ['/install', 'How to install', 'Step by step, Mac and Windows'],
+      ['/#faq', 'FAQ', 'Questions people ask'],
+      ['/contact', 'Contact us', 'We answer every email']
     ] },
     { label: 'About us', links: [
       ['/team', 'Team', 'Our founders and team'],
@@ -14,18 +25,21 @@
       ['/apply', 'Join us', 'Open roles']
     ] }
   ];
-  import { getLenis } from '#lib/motion/smooth.js';
 
   let open = $state(false); // phone menu
-  let openGroup = $state(null); // which desktop dropdown is open
-  let scrolled = $state(false);
-  let toggleBtn = $state(), menuEl = $state();
+  let openGroup = $state(null); // which desktop flyout is open
+  let toggleBtn = $state(), menuEl = $state(), headerEl = $state();
+  let hoverTimer;
 
   const here = $derived(page.url.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/');
   const groupActive = (g) => g.links.some(([href]) => href === here);
+  const current = $derived(GROUPS.find((g) => g.label === openGroup));
 
   $effect(() => { here; open = false; openGroup = null; });
-  const closeAll = () => { openGroup = null; };
+  const closeAll = (e) => { if (!headerEl?.contains(e.target)) openGroup = null; };
+  const fine = () => matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const hoverOpen = (label) => { if (!fine()) return; clearTimeout(hoverTimer); hoverTimer = setTimeout(() => (openGroup = label), openGroup ? 0 : 120); };
+  const hoverClose = () => { if (!fine()) return; clearTimeout(hoverTimer); hoverTimer = setTimeout(() => (openGroup = null), 180); };
 
   // Phone menu open: the page behind can't be scrolled or tabbed into, and focus moves into the menu.
   // Closing it puts focus back on the menu button.
@@ -35,12 +49,12 @@
     behind.forEach((el) => el.setAttribute('inert', ''));
     getLenis()?.stop();
     document.documentElement.style.overflow = 'hidden';
-    menuEl?.querySelector('a')?.focus({ preventScroll: true });
+    queueMicrotask(() => menuEl?.querySelector('a')?.focus({ preventScroll: true }));
     return () => {
       behind.forEach((el) => el.removeAttribute('inert'));
       getLenis()?.start();
       document.documentElement.style.overflow = '';
-      if (menuEl?.contains(document.activeElement) || document.activeElement === document.body) toggleBtn?.focus({ preventScroll: true });
+      if (!menuEl || menuEl.contains(document.activeElement) || document.activeElement === document.body) toggleBtn?.focus({ preventScroll: true });
     };
   });
 
@@ -54,74 +68,84 @@
     if (open) { open = false; toggleBtn?.focus(); }
   }
 
-  const item = 'inline-flex h-[39px] cursor-pointer items-center gap-1.5 rounded-lg border-0 bg-transparent px-[17px] font-mono text-mono leading-none whitespace-nowrap text-ink uppercase no-underline transition-colors duration-[600ms] ease-out-expo hover-fine:bg-bg aria-expanded:bg-bg aria-[current=true]:bg-bg';
-  const menuLink = 'block rounded-card-sm px-3 py-2.5 text-ink no-underline transition-colors duration-300 hover:bg-bg aria-[current=page]:bg-bg';
+  const navItem = 'inline-flex h-12 cursor-pointer items-center border-0 bg-transparent px-3 text-[.8125rem] tracking-[-.01em] text-ink/80 no-underline transition-colors duration-300 hover:text-ink aria-expanded:text-ink aria-[current=true]:text-ink';
 </script>
 
-<svelte:window onscroll={() => (scrolled = scrollY > 10)} />
 <svelte:document onclick={closeAll} onkeydown={onKey} />
 
-<header class="print:hidden pointer-events-none fixed inset-x-0 top-5 z-100 mx-auto h-16 w-[calc(100%-40px)] max-w-none desktop:top-[30px] desktop:h-[54px] desktop:w-full desktop:px-gutter">
-  <div class="relative flex size-full items-center justify-between gap-5 rounded-2xl bg-(--header-bg) pr-2 pl-3 backdrop-blur-[8px] desktop:rounded-none desktop:bg-transparent desktop:p-0 desktop:backdrop-blur-none">
-    <!-- logo -->
-    <a href="/" aria-label="Programs For You home"
-      class="pointer-events-auto relative flex h-full items-center gap-2.5 whitespace-nowrap no-underline transition-[color,background-color,padding,border-color] duration-[600ms] ease-out-expo desktop:rounded-xl desktop:border desktop:pr-3.5 desktop:pl-3 {scrolled ? 'desktop:border-border desktop:bg-(--header-bg) desktop:backdrop-blur-[14px]' : 'desktop:border-transparent'} text-ink">
-      <img class="size-[30px] flex-none" src="/assets/img/logo.svg" alt="" width="30" height="30">
-      <span class="text-[1.3rem] leading-none tracking-[-.03em] max-[359px]:text-[1.1rem]">Programs For You</span>
-    </a>
+<header bind:this={headerEl} class="site-header theme-dark print:hidden fixed inset-x-0 top-0 z-100 bg-transparent!" onmouseleave={hoverClose} role="presentation">
+  <div class="relative z-2 border-b border-white/[.08] bg-[rgb(22_22_23/.8)] backdrop-blur-[20px] backdrop-saturate-[180%] transition-colors duration-300 {openGroup ? 'bg-[rgb(22_22_23/.96)]' : ''}">
+    <div class="mx-auto flex h-12 max-w-[calc(1024px+2*var(--gutter))] items-center justify-between px-gutter">
+      <a href="/" aria-label="Programs For You home" class="flex h-full items-center gap-2 text-ink no-underline opacity-90 transition-opacity hover:opacity-100">
+        <img class="size-[22px] flex-none" src="/assets/img/logo.svg" alt="" width="22" height="22">
+        <span class="text-[.9375rem] font-semibold tracking-[-.02em]">Programs For You</span>
+      </a>
 
-    <div class="pointer-events-auto flex items-center gap-2">
-      <!-- desktop pill -->
-      <nav id="site-nav" aria-label="Main" class="hidden h-[54px] items-center gap-3 rounded-xl border border-border bg-(--header-bg) py-1 pr-1 pl-3 backdrop-blur-[14px] desktop:flex">
-        <div class="flex items-center gap-px">
-          {#each GROUPS as g, gi}
-            <div class="relative" onfocusout={(e) => { if (openGroup === g.label && !e.currentTarget.contains(e.relatedTarget)) openGroup = null; }}>
-              <button type="button" class={item} data-group={g.label} aria-haspopup="true" aria-expanded={openGroup === g.label} aria-current={groupActive(g)}
-                onclick={(e) => { e.stopPropagation(); openGroup = openGroup === g.label ? null : g.label; }}>
-                {g.label}
-                <svg class="size-3 transition-transform duration-300 {openGroup === g.label ? 'rotate-180' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
-              </button>
-              {#if openGroup === g.label}
-                <div class="absolute top-[calc(100%+16px)] w-[300px] max-w-[calc(100vw-2*var(--gutter,24px))] rounded-card-lg {gi === GROUPS.length - 1 ? 'right-0' : 'left-0'} border border-border bg-surface p-2 shadow-lift" onclick={(e) => e.stopPropagation()} role="presentation">
-                  {#each g.links as [href, label, hint]}
-                    <a {href} aria-current={here === href ? 'page' : undefined} class={menuLink}>
-                      <span class="block text-[1.0625rem] leading-tight tracking-[-.02em]">{label}</span>
-                      <span class="mt-1 block font-mono text-[.72rem] leading-none text-faint uppercase">{hint}</span>
-                    </a>
-                  {/each}
-                </div>
-              {/if}
-            </div>
-          {/each}
-        </div>
-
-        <Button href="/contact" size="sm" class="h-[39px] rounded-lg">Contact</Button>
+      <!-- desktop -->
+      <nav aria-label="Main" class="hidden items-center desktop:flex">
+        {#each GROUPS as g}
+          <button type="button" class={navItem} data-group={g.label} aria-haspopup="true" aria-expanded={openGroup === g.label} aria-current={groupActive(g)}
+            onmouseenter={() => hoverOpen(g.label)}
+            onclick={() => { clearTimeout(hoverTimer); openGroup = openGroup === g.label ? null : g.label; }}>
+            {g.label}
+          </button>
+        {/each}
+        <a href="/contact" class={navItem} aria-current={here === '/contact'} onmouseenter={hoverClose}>Contact</a>
+        <a href="/programs-for-you" class="press ml-3 inline-flex h-7 items-center rounded-full bg-accent px-3.5 text-[.8125rem] text-accent-ink no-underline [transition:background-color_.25s,scale_.5s_var(--spring)] hover:bg-accent-hover" onmouseenter={hoverClose}>Download</a>
       </nav>
 
       <!-- phone menu button -->
       <button type="button" bind:this={toggleBtn} aria-controls="site-menu" aria-expanded={open} aria-label={open ? 'Close menu' : 'Menu'}
-        class="relative z-[101] size-12 cursor-pointer overflow-hidden rounded-xl border border-border bg-surface-2 desktop:hidden"
+        class="relative -mr-2 size-11 cursor-pointer border-0 bg-transparent desktop:hidden"
         onclick={(e) => { e.stopPropagation(); open = !open; }}>
-        <span class="absolute inset-x-3 top-1/2 h-px bg-lime transition-transform duration-[600ms] ease-out-expo {open ? 'rotate-45' : '-translate-y-[3px]'}"></span>
-        <span class="absolute inset-x-3 top-1/2 h-px bg-lime transition-transform duration-[600ms] ease-out-expo {open ? '-rotate-45' : 'translate-y-[3px]'}"></span>
+        <span class="absolute inset-x-[13px] top-1/2 h-[1.5px] rounded-full bg-ink transition-transform duration-500 ease-spring {open ? 'rotate-45' : '-translate-y-[4px]'}"></span>
+        <span class="absolute inset-x-[13px] top-1/2 h-[1.5px] rounded-full bg-ink transition-transform duration-500 ease-spring {open ? '-rotate-45' : 'translate-y-[4px]'}"></span>
       </button>
     </div>
   </div>
+
+  <!-- desktop flyout: full width, drops down from the bar -->
+  {#if current}
+    <div class="absolute inset-x-0 top-0 z-1 hidden overflow-hidden border-b border-white/[.08] bg-[rgb(22_22_23/.96)] backdrop-blur-[20px] desktop:block"
+      onmouseenter={() => clearTimeout(hoverTimer)} role="presentation"
+      in:fly={{ y: -24, duration: 420, easing: cubicOut, opacity: 1 }} out:fly={{ y: -24, duration: 240, easing: cubicIn, opacity: 0 }}>
+      {#key current.label}
+        <div class="mx-auto max-w-[calc(1024px+2*var(--gutter))] px-gutter pt-[88px] pb-14" in:fade={{ duration: 250, delay: 60 }}>
+          <p class="mb-4 text-[.75rem] text-muted">{current.label}</p>
+          <ul class="grid gap-3">
+            {#each current.links as [href, label, hint], i}
+              <li in:fly={{ y: -6, duration: 360, delay: 60 + i * 35, easing: cubicOut }}>
+                <a {href} aria-current={here === href ? 'page' : undefined} class="group inline-flex flex-col text-ink no-underline">
+                  <span class="text-[1.5rem] leading-tight font-semibold tracking-[-.02em] transition-colors group-hover:text-accent">{label}</span>
+                  <span class="text-[.8125rem] text-muted">{hint}</span>
+                </a>
+              </li>
+            {/each}
+          </ul>
+        </div>
+      {/key}
+    </div>
+  {/if}
 </header>
 
-<!-- phone menu: grows out of the top bar -->
-<div id="site-menu" bind:this={menuEl} class="print:hidden fixed inset-x-5 top-5 z-99 overflow-hidden rounded-2xl border border-border bg-surface text-ink transition-[height,opacity,visibility] duration-[600ms] ease-out-expo desktop:hidden {open ? 'visible h-[calc(100dvh-40px)] opacity-100' : 'invisible pointer-events-none h-16 opacity-0'}" aria-hidden={!open} inert={!open}>
-  <div class="absolute inset-0 overflow-y-auto px-6 pt-[88px] pb-8">
-    {#each GROUPS as g}
-      <p class="mt-7 mb-3 font-mono text-mono text-faint uppercase first:mt-0">{g.label}</p>
-      <div class="flex flex-col gap-1">
-        {#each g.links as [href, label]}
-          <a {href} class="w-fit text-[2rem] leading-[1.15] tracking-[-.02em] text-ink no-underline {here === href ? '' : 'opacity-90'}" aria-current={here === href ? 'page' : undefined}>{label}</a>
+<!-- page blur behind an open desktop flyout -->
+{#if current}
+  <div class="print:hidden fixed inset-0 z-99 hidden bg-black/20 backdrop-blur-[18px] desktop:block" transition:fade={{ duration: 300 }} aria-hidden="true"></div>
+{/if}
+
+<!-- phone menu: fills the screen, links drop in one by one -->
+{#if open}
+  <div id="site-menu" bind:this={menuEl} class="theme-dark print:hidden fixed inset-0 z-99 overflow-y-auto bg-[rgb(22_22_23)]! px-[calc(var(--gutter)+8px)] pt-[76px] pb-10 desktop:hidden"
+    in:fade={{ duration: 200 }} out:fade={{ duration: 200, delay: 80 }}>
+    {#each GROUPS as g, gi}
+      <p class="mt-8 mb-2 text-[.8125rem] text-muted first:mt-0" in:fly={{ y: -10, duration: 400, delay: 40 + gi * 60, easing: cubicOut }}>{g.label}</p>
+      <div class="flex flex-col">
+        {#each g.links as [href, label], i}
+          <a {href} class="w-fit py-1 text-[1.75rem] leading-[1.2] font-semibold tracking-[-.025em] text-ink no-underline"
+            aria-current={here === href ? 'page' : undefined}
+            in:fly={{ y: -10, duration: 400, delay: 70 + gi * 60 + i * 30, easing: cubicOut }}>{label}</a>
         {/each}
       </div>
     {/each}
-    <div class="mt-10 flex flex-wrap items-center gap-3">
-      <Button href="/contact" variant="notch">Contact</Button>
-    </div>
   </div>
-</div>
+{/if}

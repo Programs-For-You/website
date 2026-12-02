@@ -84,7 +84,7 @@
         <img class="size-14 rounded-2xl" src={a.icon} alt="" width="56" height="56">
         <h3 class="m-0 text-[1.25rem]">{a.name}</h3>
         <p class="m-0 text-muted">{a.text}</p>
-        <p class="m-0 mt-auto font-mono text-[.72rem] text-faint uppercase">{a.req}</p>
+        <p class="m-0 mt-auto text-[.8125rem] text-faint">{a.req}</p>
         <a class="font-semibold text-accent" href={a.href}>More about {a.name} →</a>
       </li>
     {/each}
@@ -126,7 +126,7 @@
   {/if}
 </Section>
 
-<Section id="what-it-stores">
+<Section dark id="what-it-stores">
   <SectionHead eyebrow="What it stores" title="Your stuff stays on your Mac" lead="This is how the Mac app works. On Windows, Email Assistant and Screen Assistant use Microsoft Copilot instead of Apple Intelligence." />
   <FeatureGrid items={stores} />
   <p class="mt-8 mb-0 text-muted">The full details are in our <a href="/privacy">Privacy Policy</a>.</p>

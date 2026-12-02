@@ -1,13 +1,17 @@
 <script>
   import { enhance } from '$app/forms';
-  import Button from '#lib/components/Button.svelte';
+  import Button from '#lib/components/admin/AdminButton.svelte';
   import DeleteButton from './DeleteButton.svelte';
+  import ActionDialog from './ActionDialog.svelte';
+  import FormMessage from '#lib/components/FormMessage.svelte';
+  import { dialogSubmit } from './dialogForm.js';
   import { cn } from '#lib/cn.js';
   import { input, select, field, fieldLabel, check } from '#lib/ui.js';
   import { card } from '#lib/admin.js';
 
   /** Admin level 1 only. Each volunteer is one card with Save. "Show on website" puts their name and team on /volunteers. */
-  let { volunteers = [] } = $props();
+  let { volunteers = [], adding = $bindable(false) } = $props(); // adding: the Add-a-volunteer pop-up is open
+  let err = $state('');
   const DEPARTMENTS = ['Development', 'Social Media', 'Advertising', 'Hospitality'];
 </script>
 
@@ -23,11 +27,13 @@
   <label class={check}><input type="checkbox" name="listed" checked={Boolean(v.listed)}> Show on website (only after they said it’s OK)</label>
 {/snippet}
 
-<form class={cn(card, 'mb-6')} method="POST" action="?/saveVolunteer" use:enhance={() => async ({ update }) => update({ reset: true })}>
-  <h2 class="mb-4 text-[1.1rem]">Add a volunteer</h2>
-  {@render fields({}, 'new')}
-  <Button type="submit">Add volunteer</Button>
-</form>
+<ActionDialog bind:open={adding} title="Add a volunteer">
+  <form method="POST" action="?/saveVolunteer" use:enhance={dialogSubmit({ close: () => (adding = false), setError: (m) => (err = m) })}>
+    {@render fields({}, 'new')}
+    <FormMessage text={err} />
+    <Button type="submit">Add volunteer</Button>
+  </form>
+</ActionDialog>
 
 {#each volunteers as v (v.id)}
   <article class={cn(card, 'mb-4')}>
@@ -39,5 +45,5 @@
     <div class="mt-3"><DeleteButton action="?/removeVolunteer" id={v.id} label={`${v.name} from volunteers`} /></div>
   </article>
 {:else}
-  <p class="text-muted">No volunteers yet. Add one above, or use “Add as volunteer” on an application.</p>
+  <p class="text-muted">No volunteers yet. Use “Add volunteer” at the top, or “Add as volunteer” on an application.</p>
 {/each}
