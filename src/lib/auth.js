@@ -201,12 +201,14 @@ const fromB64url = (s) => new TextDecoder().decode(Uint8Array.from(atob(s.replac
 export const googleOn = () => Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
 const redirectUri = (url) => `${url.origin}/login/google/callback`;
 
-/** The Google sign-in page to send the browser to. Remembers state, the PKCE verifier and `next` in a 10-minute cookie. */
-export async function googleStart(cookies, url) {
+/** The Google sign-in page to send the browser to. Remembers state, the PKCE verifier and `next` in a 10-minute cookie.
+ *  `app` ({ port, state, challenge }) marks a sign-in for the desktop app (see #lib/appauth.js): the callback then hands
+ *  the app a one-time code instead of logging this browser in. */
+export async function googleStart(cookies, url, app = null) {
   const state = randomHex(16), verifier = randomHex(32);
   const challenge = b64url(await crypto.subtle.digest('SHA-256', enc.encode(verifier)));
   const next = url.searchParams.get('next') ?? '';
-  cookies.set(OAUTH_COOKIE, JSON.stringify({ state, verifier, next: next.slice(0, 500) }),
+  cookies.set(OAUTH_COOKIE, JSON.stringify({ state, verifier, next: next.slice(0, 500), ...(app ? { app } : {}) }),
     { path: '/login/google', httpOnly: true, sameSite: 'lax', secure: url.protocol === 'https:', maxAge: 600 });
   const q = new URLSearchParams({
     client_id: env.GOOGLE_CLIENT_ID, redirect_uri: redirectUri(url), response_type: 'code', scope: 'openid email profile',
@@ -215,7 +217,12 @@ export async function googleStart(cookies, url) {
   return `https://accounts.google.com/o/oauth2/v2/auth?${q}`;
 }
 
-/** Finishes the Google round trip. Returns { sub, email, name, next } for a verified Google email, or null. */
+/** The desktop-app marker of a sign-in in progress (see googleStart), or null. Reads the cookie without using it up. */
+export function googlePendingApp(cookies) {
+  try { return JSON.parse(cookies.get(OAUTH_COOKIE) ?? 'null')?.app ?? null; } catch { return null; }
+}
+
+/** Finishes the Google round trip. Returns { sub, email, name, next, app } for a verified Google email, or null. */
 export async function googleFinish(cookies, url) {
   let saved = null;
   try { saved = JSON.parse(cookies.get(OAUTH_COOKIE) ?? 'null'); } catch {}
@@ -239,7 +246,7 @@ export async function googleFinish(cookies, url) {
   if (!issOk || c.aud !== env.GOOGLE_CLIENT_ID || !(c.exp > now()) || c.email_verified !== true || !c.sub) return null;
   const email = cleanEmail(c.email);
   if (!emailOk(email)) return null;
-  return { sub: String(c.sub), email, name: String(c.name || email.split('@')[0]).trim().slice(0, 100), next: saved.next };
+  return { sub: String(c.sub), email, name: String(c.name || email.split('@')[0]).trim().slice(0, 100), next: saved.next, app: saved.app ?? null };
 }
 
 /**

@@ -12,7 +12,7 @@
 <PageHead eyebrow="Legal" title="Privacy Policy" lead="Effective November 20, 2026" />
 <section class="pt-2 pb-18"><Container>
 <Prose>
-  <SummaryBox><p><b>The short version:</b> you don’t need an email, password, or account to download our apps. You can optionally sign up for update emails. If you contact us or apply to join the team, we use what you send only for that. Your emails and screen stay on your Mac. (On Windows, the assistants use Microsoft Copilot; see “Our Windows app” below.) We don’t sell your information, and we don’t use ads or tracking cookies. Our Services are for people 13 and older.</p></SummaryBox>
+  <SummaryBox><p><b>The short version:</b> you don’t need an email, password, or account to download our apps. School Schedule asks you to sign in with Google and saves your name, email, school setup, and Schoology link so your schedule follows you. You can optionally sign up for update emails. If you contact us or apply to join the team, we use what you send only for that. Your emails and screen stay on your Mac. (On Windows, the assistants use Microsoft Copilot; see “Our Windows app” below.) We don’t sell your information, and we don’t use ads or tracking cookies. Our Services are for people 13 and older.</p></SummaryBox>
 
   <h2>Who we are</h2>
   <p>Programs For You (programsforyou.com) is an independent developer that makes free apps for Mac and Windows. If you have questions about this policy, email <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>.</p>
@@ -33,7 +33,13 @@
 
   <h2>Our Mac apps</h2>
   <h3>School Schedule</h3>
-  <p>School Schedule: your classes, bell times, homework, events, and settings are saved on your Mac only. They aren’t sent to us. School Schedule doesn’t need you to sign in. If you choose to link your Schoology calendar, your private calendar link is saved on your Mac and used only to download your calendar directly from Schoology. It isn’t sent to us.</p>
+  <p>School Schedule asks you to sign in with Google when you open it, so your schedule follows you to any computer. When you sign in, we save:</p>
+  <ul>
+    <li><strong>Your name and email address</strong> from your Google account, and Google’s id for your account. We don’t get your Google password or anything else in your Google account.</li>
+    <li><strong>Your school setup:</strong> your school’s name, bell times and days off, and the class you have in each period.</li>
+    <li><strong>Your Schoology calendar link</strong>, if you link it. It works like a password to your Schoology calendar, so we save it encrypted and use it only to give it back to your app. Your app downloads your calendar straight from Schoology.</li>
+  </ul>
+  <p>This is stored by our host, Cloudflare, and only you (through the app) and we can see it. Your homework and settings stay on your computer. <strong>Import from a screenshot</strong> reads the picture on your computer; the picture isn’t sent to us or anyone. To delete everything we saved, open Settings in the app and click <strong>Delete my account</strong>, or email us.</p>
   <h3>Email Assistant</h3>
   <ul>
     <li>The app connects straight from your Mac to your email provider (Gmail, iCloud, or Yahoo). Your emails don’t pass through our servers, and we never see them.</li>

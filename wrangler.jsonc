@@ -41,6 +41,9 @@
   //   ADMIN_PASSWORD                  first-login bootstrap for the first Admin 1
   //   GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET   "Sign in with Google" for admins (Google Cloud OAuth client, type Web application;
   //                                   redirect URI https://<site>/login/google/callback). Without them the button is hidden.
+  //                                   The same client signs students into the desktop app (/login/app, src/lib/appauth.js): no new redirect URI.
+  //   APP_LINK_KEY                    encrypts students' Schoology links in app_profiles: 64 hex characters (`openssl rand -hex 32`).
+  //                                   Keep it forever: a new key can't read links saved with the old one (the app then asks to link again).
   //   NOTIFY_TO (optional)            extra comma-separated addresses that get contact/application alerts
   //   VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT   phone notifications (node scripts/vapid.mjs)
 }
