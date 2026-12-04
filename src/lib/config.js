@@ -36,7 +36,7 @@ export const APPS = [
     file: '/downloads/ProgramsForYou-Mac-1.1.1.zip',
     size: '5.2 MB',
     history: [
-      { version: '1.1.1', fixed: '', added: 'Sign in with Google, so your school setup and Schoology link come with you to another computer. Import your schedule from a screenshot, a new Settings window, and School Calendar widgets for your desktop.' },
+      { version: '1.1.1', fixed: '', added: 'Sign in with Google (optional, at the bottom of the sidebar), so your school setup and Schoology link come with you to another computer. Import your schedule from a screenshot, a new Settings window, and School Calendar widgets for your desktop.' },
       { version: '1.0.0', fixed: 'Uses much less battery: the class countdown updates once a minute instead of every second.', added: 'Programs For You 1.0.0, for Mac and Windows: one icon with School Schedule, Email Assistant, and Screen Assistant inside. A new look that matches programsforyou.com, with Dark, Light, and five accent colors. School Calendar: type each class once, minis, your Schoology calendar for days off, a class bar in the corner, quick-note homework, and a study plan.' },
     ],
     requires: 'macOS 14 Sonoma or newer, on a Mac with Apple silicon or Intel',

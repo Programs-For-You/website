@@ -22,7 +22,7 @@ export async function load({ cookies }) {
   if (!isAdminRole(user.role)) redirect(303, '/account');
   const full = user.role === 'admin1';
   const none = Promise.resolve([]);
-  const [tickets, applications, people, users, volunteers, downloads, subscribers, requests] = await Promise.all([
+  const [tickets, applications, people, users, volunteers, downloads, subscribers, requests, appStats, appUsers] = await Promise.all([
     all('SELECT id, name, email, app, summary, created_at FROM tickets ORDER BY created_at DESC, rowid DESC LIMIT 200'),
     all('SELECT id, name, email, grade, role, department, why, skills, created_at, read_at FROM applications ORDER BY created_at DESC, id DESC LIMIT 200'),
     full ? all('SELECT id, sort, name, title, note, founder, soon FROM people ORDER BY sort, id') : none,
@@ -30,7 +30,14 @@ export async function load({ cookies }) {
     full ? all('SELECT id, name, email, grade, department, note, listed FROM volunteers ORDER BY department, name') : none,
     all('SELECT file, count, last_at FROM downloads ORDER BY count DESC'),
     full ? all('SELECT id, email, unsubscribed, created_at FROM subscribers ORDER BY created_at DESC, id DESC LIMIT 2000') : none,
-    full ? all('SELECT id, email, name, created_at FROM access_requests WHERE declined = 0 ORDER BY created_at, id') : none
+    full ? all('SELECT id, email, name, created_at FROM access_requests WHERE declined = 0 ORDER BY created_at, id') : none,
+    // App users (Sign in with Google in the Mac and Windows app): counts for every admin, names and emails for Admin 1.
+    all(`SELECT COUNT(*) AS total,
+      SUM(last_seen_at >= datetime('now', '-7 days')) AS active7,
+      SUM(last_seen_at >= datetime('now', '-30 days')) AS active30,
+      SUM(created_at >= datetime('now', '-7 days')) AS new7 FROM app_users`),
+    full ? all(`SELECT u.id, u.name, u.email, u.created_at, u.last_seen_at, p.setup IS NOT NULL AS has_setup
+      FROM app_users u LEFT JOIN app_profiles p ON p.user_id = u.id ORDER BY u.last_seen_at DESC, u.id DESC LIMIT 2000`) : none
   ]);
   return {
     authed: true, level: full ? 1 : 2, me: user.id,
@@ -41,6 +48,8 @@ export async function load({ cookies }) {
     tickets, applications,
     subscribers: subscribers.map((s) => ({ ...s, unsubscribed: Boolean(s.unsubscribed) })),
     downloads,
+    appStats: Object.fromEntries(['total', 'active7', 'active30', 'new7'].map((k) => [k, Number(appStats[0]?.[k] ?? 0)])),
+    appUsers: appUsers.map((u) => ({ ...u, has_setup: Boolean(u.has_setup) })),
     vapidKey: env.VAPID_PUBLIC_KEY ?? ''
   };
 }
