@@ -46,11 +46,18 @@
       "notes": "Added: Programs For You 1.0.0, for Mac and Windows: one menu bar icon with School Schedule and Email Assistant tabs and a Screen Assistant button, a new green look, and the rebuilt School Schedule."
     },
     "programs-for-you-windows": {
-      "version": "1.0.0",
+      "version": "1.1.0",
       "url": "https://programsforyou.com/programs-for-you#windows",
       "fixed": "",
-      "added": "Programs For You for Windows: School Schedule, plus Email Assistant and Screen Assistant with Microsoft Copilot.",
-      "notes": "Added: Programs For You for Windows: School Schedule, plus Email Assistant and Screen Assistant with Microsoft Copilot."
+      "added": "Sign in with Google: your periods, classes, and Schoology calendar come with you to any computer. Import your schedule from a screenshot (read on your computer, never sent anywhere). Setup is now in Settings, with clearer steps for linking Schoology.",
+      "notes": "Added: Sign in with Google: your periods, classes, and Schoology calendar come with you to any computer. Import your schedule from a screenshot (read on your computer, never sent anywhere). Setup is now in Settings, with clearer steps for linking Schoology."
     }
+  },
+  "programs-for-you-windows": {
+    "version": "1.1.0",
+    "url": "https://programsforyou.com/programs-for-you#windows",
+    "fixed": "",
+    "added": "Sign in with Google: your periods, classes, and Schoology calendar come with you to any computer. Import your schedule from a screenshot (read on your computer, never sent anywhere). Setup is now in Settings, with clearer steps for linking Schoology.",
+    "notes": "Added: Sign in with Google: your periods, classes, and Schoology calendar come with you to any computer. Import your schedule from a screenshot (read on your computer, never sent anywhere). Setup is now in Settings, with clearer steps for linking Schoology."
   }
 }
