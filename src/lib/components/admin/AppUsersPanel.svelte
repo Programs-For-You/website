@@ -18,7 +18,7 @@
     </div>
   {/each}
 </div>
-<p class="mt-3 text-[.85rem] text-faint">Signing in is optional in the app (the Sign in with Google tab at the bottom of its sidebar), so this counts people who chose to sign in. “Active” means the app talked to the site then.</p>
+<p class="mt-3 text-[.85rem] text-faint">The app asks everyone to sign in with Google (from version 1.1.1), so this counts the people using it. “Active” means the app talked to the site then.</p>
 
 {#if full}
   <ul class="mt-4 flex list-none flex-col gap-2 p-0">
