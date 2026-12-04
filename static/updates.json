@@ -37,13 +37,13 @@
       "notes": "Added: School Schedule is now part of Programs For You. This update installs Programs For You (with your settings) and removes the old School Schedule app."
     },
     "programs-for-you-2": {
-      "version": "1.0.0",
-      "url": "https://programsforyou.com/downloads/ProgramsForYou-Mac-1.0.0.zip",
-      "sha256": "9a52b05dec69914fb572187b3e537a88083af419bd28cd08936413151e58d85a",
-      "size": 4720868,
+      "version": "1.1.1",
+      "url": "https://programsforyou.com/downloads/ProgramsForYou-Mac-1.1.1.zip",
+      "sha256": "07ed77f9b1f9710939327016513691a9cc1df02f34b799e36725abd2d4e8257d",
+      "size": 5161123,
       "fixed": "",
-      "added": "Programs For You 1.0.0, for Mac and Windows: one menu bar icon with School Schedule and Email Assistant tabs and a Screen Assistant button, a new green look, and the rebuilt School Schedule.",
-      "notes": "Added: Programs For You 1.0.0, for Mac and Windows: one menu bar icon with School Schedule and Email Assistant tabs and a Screen Assistant button, a new green look, and the rebuilt School Schedule."
+      "added": "Sign in with Google, so your school setup and Schoology link come with you to another computer. Import your schedule from a screenshot, a new Settings window, and School Calendar widgets for your desktop.",
+      "notes": "Added: Sign in with Google, so your school setup and Schoology link come with you to another computer. Import your schedule from a screenshot, a new Settings window, and School Calendar widgets for your desktop."
     },
     "programs-for-you-windows": {
       "version": "1.0.0",

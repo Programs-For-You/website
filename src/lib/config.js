@@ -32,10 +32,11 @@ export const APPS = [
     page: '/school-schedule',
     status: 'available',
     // School Schedule is part of Programs For You (in the app it's the School Calendar tab): this downloads that one app.
-    version: '1.0.0',
-    file: '/downloads/ProgramsForYou-Mac-1.0.0.zip',
-    size: '4.5 MB',
+    version: '1.1.1',
+    file: '/downloads/ProgramsForYou-Mac-1.1.1.zip',
+    size: '5.2 MB',
     history: [
+      { version: '1.1.1', fixed: '', added: 'Sign in with Google, so your school setup and Schoology link come with you to another computer. Import your schedule from a screenshot, a new Settings window, and School Calendar widgets for your desktop.' },
       { version: '1.0.0', fixed: 'Uses much less battery: the class countdown updates once a minute instead of every second.', added: 'Programs For You 1.0.0, for Mac and Windows: one icon with School Schedule, Email Assistant, and Screen Assistant inside. A new look that matches programsforyou.com, with Dark, Light, and five accent colors. School Calendar: type each class once, minis, your Schoology calendar for days off, a class bar in the corner, quick-note homework, and a study plan.' },
     ],
     requires: 'macOS 14 Sonoma or newer, on a Mac with Apple silicon or Intel',
@@ -49,9 +50,9 @@ export const APPS = [
     page: '/email-assistant',
     status: 'available',
     // Email Assistant is part of Programs For You now: this downloads that one app.
-    version: '1.0.0',
-    file: '/downloads/ProgramsForYou-Mac-1.0.0.zip',
-    size: '4.5 MB',
+    version: '1.1.1',
+    file: '/downloads/ProgramsForYou-Mac-1.1.1.zip',
+    size: '5.2 MB',
     history: [
       // label: shown instead of "Version 1.0.0", since this is the Programs For You version, not the old Email Assistant one.
       { version: '1.0.0', label: 'Programs For You 1.0.0', fixed: '', added: 'Email Assistant is now inside Programs For You, for Mac and Windows: one icon with School Schedule, Email Assistant, and Screen Assistant inside. A new look that matches programsforyou.com, with Dark, Light, and five accent colors.' },
@@ -68,9 +69,9 @@ export const APPS = [
     page: '/screen-assistant',
     status: 'available',
     // Screen Assistant is part of Programs For You now: this downloads that one app.
-    version: '1.0.0',
-    file: '/downloads/ProgramsForYou-Mac-1.0.0.zip',
-    size: '4.5 MB',
+    version: '1.1.1',
+    file: '/downloads/ProgramsForYou-Mac-1.1.1.zip',
+    size: '5.2 MB',
     history: [
       // label: shown instead of "Version 1.0.0", since this is the Programs For You version, not the old Screen Assistant one.
       { version: '1.0.0', label: 'Programs For You 1.0.0', fixed: '', added: 'Screen Assistant is now inside Programs For You, for Mac and Windows: one icon with School Schedule, Email Assistant, and Screen Assistant inside. A new look that matches programsforyou.com, with Dark, Light, and five accent colors.' },
@@ -92,16 +93,16 @@ export const SCHEDULE_LAUNCH = {
   label: 'Sunday, November 29 at 6:00 PM Eastern',
 };
 
-// Mac version 1.0.0 (Nov 29, 2026) matches Windows. It was 1.1.0 from Nov 23 to 29, so the next Mac update must be
-// 1.1.1 or later to reach those copies. ProgramsForYou-1.0.0.zip is the OLDER 1.0.0 (old certificate): keep it,
+// Mac version 1.1.1 (Dec 4, 2026): Google sign-in. 1.1.1 because Macs had a 1.1.0 from Nov 23 to 29, and Check for
+// Updates only moves to higher numbers. ProgramsForYou-1.0.0.zip is the OLDER 1.0.0 (old certificate): keep it,
 // the bridges and the programs-for-you update key use it.
 export const MAC_APP = {
   id: 'programs-for-you',
   name: 'Programs For You for Mac',
   status: 'available',   // 'available' or 'coming-soon'
-  version: '1.0.0',
-  file: '/downloads/ProgramsForYou-Mac-1.0.0.zip',
-  size: '4.5 MB',
+  version: '1.1.1',
+  file: '/downloads/ProgramsForYou-Mac-1.1.1.zip',
+  size: '5.2 MB',
   icon: '/favicon.svg',
   requires: 'macOS 14 Sonoma or newer, on Apple silicon or Intel. Email Assistant and Screen Assistant need macOS 26 Tahoe on a Mac with Apple silicon (M1 or later).',
 };
