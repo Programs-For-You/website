@@ -15,7 +15,7 @@ export const SITE = {
 
 // Your apps. Each one has a Mac download, plus a Windows download in `windows`.
 // On Windows, all three are in one app: Programs For You for Windows (WINDOWS_APP, below).
-const IN_WINDOWS_APP = { status: 'available', version: '1.0.0', requires: 'Windows 10 or 11, inside Programs For You for Windows' };
+const IN_WINDOWS_APP = { status: 'available', version: '1.1.0', requires: 'Windows 10 or 11, inside Programs For You for Windows' };
 // When an app is ready (or updated):
 //   1. Put its .zip file in website/downloads/ (apps/build.sh does this)
 //   2. Change status to 'available' and fill in version, file, and size.
@@ -112,16 +112,16 @@ export const MAC_APP = {
 // file), so they're attached to a GitHub release on the public website repo (tag windows-<version>). For a new
 // version: build it, make a new release with both installers, then change version, the two file links, and the sizes
 // here. It isn't code-signed, so Windows shows a SmartScreen warning.
-const WIN_RELEASE = 'https://github.com/Programs-For-You/website/releases/download/windows-1.0.0';
+const WIN_RELEASE = 'https://github.com/Programs-For-You/website/releases/download/windows-1.1.0';
 export const WINDOWS_APP = {
   id: 'programs-for-you-windows',
   name: 'Programs For You for Windows',
   status: 'available',   // 'available' or 'coming-soon'
-  version: '1.0.0',
-  fileX64: `${WIN_RELEASE}/ProgramsForYou-Windows-1.0.0-x64-Setup.exe`,
-  fileArm64: `${WIN_RELEASE}/ProgramsForYou-Windows-1.0.0-arm64-Setup.exe`,
-  size: '83 MB',
-  sizeArm64: '84 MB',
+  version: '1.1.0',
+  fileX64: `${WIN_RELEASE}/ProgramsForYou-Windows-1.1.0-x64-Setup.exe`,
+  fileArm64: `${WIN_RELEASE}/ProgramsForYou-Windows-1.1.0-arm64-Setup.exe`,
+  size: '110 MB',
+  sizeArm64: '110 MB',
   requires: 'Windows 10 or 11, on Intel, AMD, or ARM. Email Assistant and Screen Assistant use Microsoft Copilot, which is free on Windows 11.',
 };
 

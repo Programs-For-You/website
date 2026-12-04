@@ -9,7 +9,7 @@
 
 <Seo title="Privacy Policy · Programs For You" description="How Programs For You handles your information on the website and in our Mac and Windows apps." />
 
-<PageHead eyebrow="Legal" title="Privacy Policy" lead="Effective November 20, 2026" />
+<PageHead eyebrow="Legal" title="Privacy Policy" lead="Effective December 4, 2026" />
 <section class="pt-2 pb-18"><Container>
 <Prose>
   <SummaryBox><p><b>The short version:</b> you don’t need an email, password, or account to download our apps. School Schedule asks you to sign in with Google and saves your name, email, school setup, and Schoology link so your schedule follows you. You can optionally sign up for update emails. If you contact us or apply to join the team, we use what you send only for that. Your emails and screen stay on your Mac. (On Windows, the assistants use Microsoft Copilot; see “Our Windows app” below.) We don’t sell your information, and we don’t use ads or tracking cookies. Our Services are for people 13 and older.</p></SummaryBox>
