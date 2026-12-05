@@ -13,6 +13,7 @@
   import TicketCard from '#lib/components/admin/TicketCard.svelte';
   import ApplicationCard from '#lib/components/admin/ApplicationCard.svelte';
   import DownloadsPanel from '#lib/components/admin/DownloadsPanel.svelte';
+  import AppUsersPanel from '#lib/components/admin/AppUsersPanel.svelte';
   import NewsletterPanel from '#lib/components/admin/NewsletterPanel.svelte';
   import NotifyToggle from '#lib/components/admin/NotifyToggle.svelte';
   import { cn } from '#lib/cn.js';
@@ -25,6 +26,7 @@
     { id: 'tickets', label: 'Messages', icon: 'messages' },
     { id: 'applications', label: 'Applications', icon: 'applications' },
     { id: 'downloads', label: 'Downloads', icon: 'messages' },
+    { id: 'appusers', label: 'App users', icon: 'team' },
     ...(data.level === 1 ? [{ id: 'newsletter', label: 'Newsletter', icon: 'messages' }] : []),
     ...(data.level === 1 ? [{ id: 'volunteers', label: 'Volunteers', icon: 'team' }] : []),
     ...(data.level === 1 ? [{ id: 'accounts', label: 'Accounts', icon: 'team' }] : [])
@@ -50,7 +52,7 @@
     return () => mq.removeEventListener('change', update);
   });
 
-  const counts = $derived({ people: data.people.length, tickets: data.tickets.length, applications: data.applications.length, volunteers: data.volunteers.length, accounts: data.users.length, newsletter: data.subscribers.filter((s) => !s.unsubscribed).length, downloads: data.downloads.reduce((n, d) => n + d.count, 0) });
+  const counts = $derived({ people: data.people.length, tickets: data.tickets.length, applications: data.applications.length, volunteers: data.volunteers.length, accounts: data.users.length, newsletter: data.subscribers.filter((s) => !s.unsubscribed).length, downloads: data.downloads.reduce((n, d) => n + d.count, 0), appusers: data.appStats.total });
   const pick = (id) => { tab = id; settingsOpen = false; scrollTo({ top: 0 }); };
   const tabCls = (on) => cn('rounded-full border px-4 py-2 text-[.9rem] font-semibold', on ? 'border-ink bg-ink text-bg' : 'border-border-strong text-muted');
 </script>
@@ -109,6 +111,8 @@
         <AccountsEditor users={data.users} requests={data.requests} me={data.me} />
       {:else if tab === 'newsletter'}
         <NewsletterPanel subscribers={data.subscribers} />
+      {:else if tab === 'appusers'}
+        <AppUsersPanel stats={data.appStats} users={data.appUsers} full={data.level === 1} />
       {:else if tab === 'downloads'}
         <DownloadsPanel downloads={data.downloads} />
       {:else if tab === 'tickets'}
